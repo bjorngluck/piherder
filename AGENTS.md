@@ -14,7 +14,11 @@ Anything committed here is public. Use generic names in code, tests, docs, and c
 
 ## Current train
 
-`v1.15.0` is released. Package is `1.15.0`. Notes are `docs/RELEASE_v1.15.0.md`. Tag **v1.15.0**. Pull request [#101](https://github.com/bjorngluck/piherder/pull/101) is merged. Image tags `1.15.0`, `1.15`, and `latest` are `sha256:078ff16f8fae36add935efb67dfa692a4e72d05542e95cd6d62f741d99a52e2a`. Pin `1.14.0` stays that release (`sha256:681ba3384f235d3e354c1320223a65c359c33c2478bd34dc3598723fae029334`). Adapter **0.4.4** does not list volume prune. Host tool bootstrap is `POST /servers/{id}/host-deps/bootstrap` and is not on `/api/v1` or `/mcp`. Issue [#71](https://github.com/bjorngluck/piherder/issues/71) stays open. Issue [#96](https://github.com/bjorngluck/piherder/issues/96) stays open for the adapter half.
+`v1.16.0` is open on `v1.16.0-dev`. The vote is `docs/PLAN_v1.16.0.md` (2026-12-06). Package stays `1.15.0` until freeze. Nothing is built. No pull request, release notes, tag, or Hub publish until asked. Issues stay open until asked.
+
+Must: [#71](https://github.com/bjorngluck/piherder/issues/71), the [#96](https://github.com/bjorngluck/piherder/issues/96) adapter half, `prune_volumes` on the adapter, deprecation warnings, and a job model for new destructive paths. Should: command-audit redaction, server-side approval, optional scheduler. Discover: [#102](https://github.com/bjorngluck/piherder/issues/102), fine-grained roles. `/api/v2` is deferred.
+
+`v1.15.0` is released. Notes are `docs/RELEASE_v1.15.0.md`. Tag **v1.15.0**. Pull request [#101](https://github.com/bjorngluck/piherder/pull/101) is merged. Image tags `1.15.0`, `1.15`, and `latest` are `sha256:078ff16f8fae36add935efb67dfa692a4e72d05542e95cd6d62f741d99a52e2a`. Pin `1.14.0` stays that release (`sha256:681ba3384f235d3e354c1320223a65c359c33c2478bd34dc3598723fae029334`). Adapter **0.4.4** does not list volume prune. The unreleased adapter line is **0.4.5** on [piherder-mcp#10](https://github.com/bjorngluck/piherder-mcp/pull/10) and is not tagged. Host tool bootstrap is `POST /servers/{id}/host-deps/bootstrap` and is not on `/api/v1` or `/mcp`.
 
 ## Opening a version train
 

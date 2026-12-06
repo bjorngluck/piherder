@@ -1,0 +1,121 @@
+# PiHerder v1.16.0: ready for 2.0
+
+**Status:** **Opened** 2026-12-06. Vote recorded. Nothing is built. No tag.
+
+**Date opened:** 2026-12-06.
+
+**Git branch:** `v1.16.0-dev`
+
+**Package / image version:** package stays **`1.15.0`** until freeze. About and the footer stay **1.15.0**. Image tags `1.15.0`, `1.15`, and `latest` stay `sha256:078ff16f8fae36add935efb67dfa692a4e72d05542e95cd6d62f741d99a52e2a`. Pin `1.14.0` stays that release (`sha256:681ba3384f235d3e354c1320223a65c359c33c2478bd34dc3598723fae029334`).
+
+**Theme:** a 1.x train that gets ready for 2.0. `/api/v2` is not this train. The scheduler can leave the web process as an optional service. A draft [PLAN_v2.0.0.md](PLAN_v2.0.0.md) stays a draft.
+
+**Baseline:** shipped `main` at `2954209`. Tag **v1.15.0**. Pull request [#101](https://github.com/bjorngluck/piherder/pull/101) is merged. Pull request [#103](https://github.com/bjorngluck/piherder/pull/103) recorded the image digest.
+
+**Milestone:** **v1.16.0** is not created. These issues are not on a milestone.
+
+**Mode:** **Must, then Should, then Discover.** Must blocks the tag. Should is built on this train, and the tag can ship if that walk slips. Discover is capacity.
+
+**Related:** [PLAN_v1.15.0.md](PLAN_v1.15.0.md) · [PLAN_v1.14.0.md](PLAN_v1.14.0.md) · [PLAN_v2.0.0.md](PLAN_v2.0.0.md) · [design/71-token-scopes.md](design/71-token-scopes.md)
+
+> Opened 2026-12-06 from shipped `main` after **v1.15.0**. Package stays `1.15.0`. Nothing is built. Issues stay open until asked. Placeholders only (`host-a`, `example.com`).
+
+---
+
+## 0. Intent
+
+v1.15.0 hardened the tree and did not add a feature theme. This train prepares the 1.x line for 2.0. It adds an opt-in destructive token scope, runs new destructive work as a job, warns on the v1 contracts 2.0 will change, and finishes the adapter gap left by v1.15.0.
+
+`/api/v2` waits. Existing v1 calls stay synchronous, including volume prune. The published image stays **1.15.0** until a later ship ask.
+
+Suggested build order: destructive scope, the job model for new destructive paths, approval, deprecation warnings, the adapter cut, command-audit redaction, the optional scheduler, then Discover if capacity remains.
+
+---
+
+## 1. Decision lock
+
+Voted 2026-12-06. Tiers were not assigned before the vote.
+
+### Must
+
+| Tier | Lock |
+|------|------|
+| Must | **Destructive token scope.** Issue [#71](https://github.com/bjorngluck/piherder/issues/71). Design is [71-token-scopes.md](design/71-token-scopes.md). An opt-in scope, off by default, set per token. Destructive deletes require it, starting with volume prune. `dry_run` stays on `edit`. Existing `edit` tokens do not gain the scope. The issue stays open until the release |
+| Must | **Adapter supply chain.** Issue [#96](https://github.com/bjorngluck/piherder/issues/96), adapter half only. The herder half shipped in v1.15.0 (image digests and pinned Actions). Finish [piherder-mcp#10](https://github.com/bjorngluck/piherder-mcp/pull/10): install CI from the lockfile, and send the caller's `confirm` instead of always sending `confirm` true. Not herder code |
+| Must | **`prune_volumes` on the adapter.** Hosted `/mcp` already lists `prune_volumes`. Adapter **0.4.4** does not, and pull request 10 does not add it. The published adapter gains the tool. The delete is gated by the destructive scope. `dry_run` stays available without that scope. One unreleased adapter line (package **0.4.5**, the line already on pull request 10) covers this row and the [#96](https://github.com/bjorngluck/piherder/issues/96) half. The adapter tag waits until asked |
+| Must | **Deprecation warnings.** Mark the v1 routes and tool fields that 2.0 will change or remove. Do not build `/api/v2`. Do not move piherder-ha or piherder-mcp onto v2 |
+| Must | **One job model for new destructive paths.** A new destructive operation is a job: `pending`, `running`, `succeeded`, `failed`, `cancelled`. The caller gets a job id. Existing v1 calls stay synchronous, including `POST /api/v1/servers/{id}/docker/volumes` and hosted `prune_volumes` |
+
+### Should
+
+| Tier | Lock |
+|------|------|
+| Should | **Stricter command-audit redaction.** Cover more pasted secrets (sudo, `read -s`, arguments). The filter stays heuristic. The wiki keeps the warning that a transcript is not secret-free |
+| Should | **Server-side approval.** A destructive agent action creates a proposal that a person approves in the UI. A token with the destructive scope skips that approval only when the owner opts in on that token. Depends on [#71](https://github.com/bjorngluck/piherder/issues/71). The proposal is a job. The tag can ship if this walk slips. The scope still ships |
+| Should | **Optional scheduler service.** A separate process holds the schedule with a Redis leader lock (one active). Web still runs as one process when the service is off. Hosted `/mcp` stays in web. This does not require a second web replica |
+
+### Discover
+
+| Tier | Lock |
+|------|------|
+| Discover | **SiteWatcher status.** Issue [#102](https://github.com/bjorngluck/piherder/issues/102). A read-only summary in the integration catalog, from a public status URL the operator saves. Show each site's last state and the overall availability. No write to that service. The tag can ship without it |
+| Discover | **Fine-grained roles.** A v1.16 slice: owner, operator, viewer. A token cannot exceed the person who owns it. Not the 2.0 RBAC redesign, and not `/api/v2`. The tag can ship without it |
+
+### Defer
+
+These stay notes. They are not this train.
+
+- Per-host Prometheus sensor ignore. Per-target scrape status.
+- KI-console-samsung-keyboard. KI-console-mobile-soft-tab. The known-issue text stays.
+- Per-project column profiles. `dns_then_start` (flip a name before the destination is up).
+- `/api/v2`, MCP v2, and moving piherder-ha or piherder-mcp onto `/api/v2`.
+
+### Off this ballot
+
+| Topic | Lock |
+|-------|------|
+| v1.15.0 issues already in the tree | Stay off this train. They stay open on GitHub until asked |
+| Removed 2026-10-27 | The list in [PLAN_v1.14.0.md](PLAN_v1.14.0.md) stays off future ballots |
+| v1.15 operator track | Grafana contact point, scraping `/metrics`, node exporters, a tagged Tailscale key, and publishing the Drive OAuth app. Not repo work on this plan |
+| Version bump | Package stays **1.15.0** until freeze |
+| Demo | The public demo is not pointed at this branch |
+| Pull request | Not opened. Release notes, the `v*` tag, and the Hub push wait until asked |
+
+### Build order
+
+| # | Step | Tier |
+|---|------|------|
+| 1 | Destructive token scope ([#71](https://github.com/bjorngluck/piherder/issues/71)) | Must |
+| 2 | Job model for new destructive paths | Must |
+| 3 | Server-side approval | Should |
+| 4 | Deprecation warnings | Must |
+| 5 | Adapter cut: [#96](https://github.com/bjorngluck/piherder/issues/96) half and `prune_volumes` | Must |
+| 6 | Command-audit redaction | Should |
+| 7 | Optional scheduler service | Should |
+| 8 | SiteWatcher ([#102](https://github.com/bjorngluck/piherder/issues/102)) and fine-grained roles, if capacity remains | Discover |
+
+---
+
+## 2. Capture log
+
+| Date | What changed |
+|------|----------------|
+| 2026-12-06 | **Train opened** from shipped `main` at `2954209` after **v1.15.0**. Package stays `1.15.0`. Must: [#71](https://github.com/bjorngluck/piherder/issues/71), the [#96](https://github.com/bjorngluck/piherder/issues/96) adapter half, `prune_volumes` on the adapter, deprecation warnings, and a job model for new destructive paths. Should: command-audit redaction, server-side approval, optional scheduler service. Discover: [#102](https://github.com/bjorngluck/piherder/issues/102), fine-grained roles. Deferred: Prometheus sensor ignore, scrape status, both console known issues, column profiles, `dns_then_start`, and `/api/v2`. Nothing is built. No pull request. |
+
+---
+
+## 3. Next
+
+| # | Step | Status |
+|---|------|--------|
+| 1 | Open **`v1.16.0-dev`** on shipped `main` | **Done** 2026-12-06 |
+| 2 | Record the vote | **Done** 2026-12-06. This file |
+| 3 | Must, in build order | Not started |
+| 4 | Should | Not started |
+| 5 | Discover, if capacity remains | Not started |
+| 6 | Operator QA, release notes, version pull request | Wait until asked |
+| 7 | Freeze, tag, Hub publish | Wait until asked. Package stays **1.15.0** |
+
+---
+
+*Opened 2026-12-06. Package stays 1.15.0. Nothing is built. `/api/v2` waits for 2.0.*
