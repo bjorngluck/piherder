@@ -1,20 +1,20 @@
 # PiHerder v1.15.0
 
-**Status:** Draft. Code freeze is set 2026-11-08. Operator QA is signed 2026-12-06, including screenshots.
+**Status:** Ready to ship. Operator QA is signed 2026-12-06, including screenshots.
 
-**Date:** 2026-11-08. Notes refreshed 2026-12-06.
+**Date:** 2026-12-06
 
-**Git tag:** not cut
+**Git tag:** not cut. Cut `v1.15.0` after pull request [#101](https://github.com/bjorngluck/piherder/pull/101) merges.
 
 **Package:** `1.15.0`. About and the footer say **1.15.0** after web is recreated from this tree.
 
-**Published image:** stays **1.14.0**. Tags `1.14.0`, `1.14`, and `latest`. Manifest `sha256:681ba3384f235d3e354c1320223a65c359c33c2478bd34dc3598723fae029334`. Pin `1.13.0` stays that release.
+**Image:** tags `1.15.0`, `1.15`, and `latest` publish with the tag. The manifest is recorded then. Pin `1.14.0` stays that release. Pin `1.13.0` stays that release.
 
 **Baseline:** `v1.14.0` (2026-11-08)
 
-This is a hardening release. It does not add a feature theme. You will notice a banner when a password is still the default, a new alert when a host goes quiet, and a few checks that used to fail open. Maintainer walks in [QA_v1.15.0](QA_v1.15.0.md) are signed 2026-12-06, including screenshots. The [v1.15 pack](../wiki/assets/screenshots/README.md#v115--pack-status) is wired. Draft pull request [#101](https://github.com/bjorngluck/piherder/pull/101) stays a draft until asked to mark it ready. Do not point a fleet at `v1.15.0-dev`. The public demo stays on the published image.
+This is a hardening release. It does not add a feature theme. You will notice a banner when a password is still the default, a new alert when a host goes quiet, and a few checks that used to fail open. Maintainer walks in [QA_v1.15.0](QA_v1.15.0.md) are signed 2026-12-06, including screenshots. The [v1.15 pack](../wiki/assets/screenshots/README.md#v115--pack-status) is wired. Pull request [#101](https://github.com/bjorngluck/piherder/pull/101) is ready for review. The public demo is updated only when asked.
 
-Home Assistant plugin **[0.5.4](https://github.com/bjorngluck/piherder-ha/releases/tag/v0.5.4)** stays the card. Published adapter **[0.4.4](https://github.com/bjorngluck/piherder-mcp/releases/tag/v0.4.4)** stays the package. Adapter **0.4.5** is [piherder-mcp#10](https://github.com/bjorngluck/piherder-mcp/pull/10) and is not merged, not tagged, and not on PyPI. No new plugin tag and no new adapter tag in this draft.
+Home Assistant plugin **[0.5.4](https://github.com/bjorngluck/piherder-ha/releases/tag/v0.5.4)** stays the card. Published adapter **[0.4.4](https://github.com/bjorngluck/piherder-mcp/releases/tag/v0.4.4)** stays the package. Adapter **0.4.5** is [piherder-mcp#10](https://github.com/bjorngluck/piherder-mcp/pull/10) and is not merged, not tagged, and not on PyPI. No new plugin tag and no new adapter tag in this release.
 
 Operator how-to stays on the wiki: [Upgrades](https://piherder-docs.hacknow.info/operations/upgrades/) · [Alerts](https://piherder-docs.hacknow.info/operations/alerts-email-webhooks/) · [Install](https://piherder-docs.hacknow.info/getting-started/install/). Technical record: [PLAN_v1.15.0](PLAN_v1.15.0.md). Prior notes: [RELEASE_v1.14.0](RELEASE_v1.14.0.md).
 
@@ -112,9 +112,9 @@ Two missed backup slots open one `backup_missed_repeat` alert. A repeat of the s
 
 ## Upgrade
 
-Not an upgrade path while this draft is untagged. The image to run is still **1.14.0**.
+Upgrade from image **1.14.0** after the `v1.15.0` tag is cut. Until that image is published, `latest` is still the 1.14.0 image.
 
-When the tag is cut, stop **celery-worker** and **celery-worker-nmap** first so they do not write job rows while the indexes change. Recreate **web** and let it apply Alembic `054_job_audit_indexes`. Start **celery-worker** after `/ready` reports migrations ok. Start **celery-worker-nmap** only with `--profile nmap`. About should say **1.15.0**. Do not apply that revision by hand before this image is running. A plain `docker compose up` does not start the nmap worker. It is a second image (`Dockerfile.nmap`), it runs as root on the host network, and it adds `NET_RAW` and `NET_ADMIN`.
+Stop **celery-worker** and **celery-worker-nmap** first so they do not write job rows while the indexes change. Recreate **web** and let it apply Alembic `054_job_audit_indexes`. Start **celery-worker** after `/ready` reports migrations ok. Start **celery-worker-nmap** only with `--profile nmap`. About should say **1.15.0**. Do not apply that revision by hand before this image is running. A plain `docker compose up` does not start the nmap worker. It is a second image (`Dockerfile.nmap`), it runs as root on the host network, and it adds `NET_RAW` and `NET_ADMIN`.
 
 Before that recreate:
 

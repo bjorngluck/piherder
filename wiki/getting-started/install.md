@@ -113,7 +113,7 @@ Ensure stock compose still publishes Postgres/Redis on **host loopback** (nmap w
 | Settings → PiHerder backup → **Full DR** once | Offline archive + keep master key with it (1.2 Full = real `pg_dump`) |
 | After first **Test connection** | SSH host key is **pinned**; reset the pin only after a rebuild |
 
-A default database password, or a Redis URL with no password, keeps PiHerder running and shows **Action needed** on the login page. The notice has no dismiss control. Set a unique database password and `REDIS_PASSWORD` to clear it. This notice ships in **1.15.0**. The published image stays **1.14.0**.
+A default database password, or a Redis URL with no password, keeps PiHerder running and shows **Action needed** on the login page. The notice has no dismiss control. Set a unique database password and `REDIS_PASSWORD` to clear it. This notice ships in **1.15.0**.
 
 ![Action needed on login](../assets/screenshots/login-boot-secrets.png)
 

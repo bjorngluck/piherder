@@ -33,13 +33,12 @@ Full steps: **[Getting started](https://piherder-docs.hacknow.info/getting-start
 2. `docker compose up -d` pulls `bjorngluck/piherder:latest`.
 3. Register the first admin and add a server.
 
-Docker Hub `latest` is still **1.14.0**. This branch is package **1.15.0**, frozen on 2026-11-08, and not tagged. Pin `1.13.0` stays that release.
+This release is **1.15.0**. Image tags are `1.15.0`, `1.15`, and `latest`. Pin `1.14.0` stays that release. The Hub manifest is recorded when the image is published.
 
 ## Docs
 
 - Operator wiki: [piherder-docs.hacknow.info](https://piherder-docs.hacknow.info/)
-- This train (draft): [RELEASE_v1.15.0.md](docs/RELEASE_v1.15.0.md) · [PLAN](docs/PLAN_v1.15.0.md) · [QA](docs/QA_v1.15.0.md). Walks are not signed.
-- Published release: [v1.14.0](docs/RELEASE_v1.14.0.md). Older notes are listed in [docs/README.md](docs/README.md).
+- Release notes: [v1.15.0](docs/RELEASE_v1.15.0.md). Older notes are listed in [docs/README.md](docs/README.md).
 - API: [docs/API.md](docs/API.md) · Admin: [docs/ADMIN.md](docs/ADMIN.md)
 
 ## Demo

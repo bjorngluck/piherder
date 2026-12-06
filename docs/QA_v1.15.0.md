@@ -4,15 +4,15 @@
 
 **Code freeze:** set 2026-11-08. No new product work on this branch.
 
-**Package:** **`1.15.0`**. About and the footer say **1.15.0** after web is recreated from this tree. No v1.15 tag. Image `1.14.0` / `1.14` / `latest` stays the v1.14.0 image. Pin `1.13.0` stays that release.
+**Package:** **`1.15.0`**. About and the footer say **1.15.0** after web is recreated from this tree. Image tags `1.15.0`, `1.15`, and `latest` publish with the tag. Pin `1.14.0` stays that release.
 
 **Operator QA:** signed 2026-12-06, including screenshots and the 1.14 regression.
 
-**Release notes:** draft [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md). Do not tag or publish from this file.
+**Release notes:** [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md), ready to ship. Do not tag or publish from this file.
 
 **Screenshots:** wired in the [v1.15 pack](../wiki/assets/screenshots/README.md#v115--pack-status). Names and paths are examples. About on this tree says **1.15.0**. The frames do not show the footer.
 
-**Pull request:** draft [#101](https://github.com/bjorngluck/piherder/pull/101). The checklist is [PR_v1.15.0.md](PR_v1.15.0.md). QA is signed. The pull request stays a draft until asked to mark it ready.
+**Pull request:** [#101](https://github.com/bjorngluck/piherder/pull/101), ready for review. The checklist is [PR_v1.15.0.md](PR_v1.15.0.md). QA is signed. Merge, the tag, and the Hub push are a separate ask.
 
 **Security re-check (2026-12-06):** no new Python advisory. The open Dependabot alerts on the default branch are the four pyasn1 issues fixed by **0.6.5**. This branch already pins **0.6.5** in `uv.lock` and both requirements lockfiles. GitHub Actions pins match the current major tags. Python, Postgres 16, and Caddy digests moved to the current official indexes. That drops fixable highs in apt, krb5, brotli, and curl. Redis stays on its previous digest. The newer `redis:7-alpine` index adds OpenSSL highs. The refreshed Python, Postgres, and Caddy indexes still include highs with no rebuilt official image yet (PAM, zstd, zlib, OpenSSL, libxml2, busybox). Secret scanning has no open alerts.
 

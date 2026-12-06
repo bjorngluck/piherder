@@ -1,12 +1,12 @@
 # PiHerder v1.15.0: hardening
 
-**Status:** **Frozen** 2026-11-08 on `v1.15.0-dev`. [QA_v1.15.0.md](QA_v1.15.0.md) is signed 2026-12-06, including screenshots. Package is **1.15.0**. The published image stays **1.14.0**. No v1.15 tag. Draft notes: [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md).
+**Status:** **Ready to ship** on `v1.15.0-dev`. [QA_v1.15.0.md](QA_v1.15.0.md) is signed 2026-12-06, including screenshots. Package is **1.15.0**. Image tags `1.15.0`, `1.15`, and `latest` publish with the tag. Pin `1.14.0` stays that release. Notes: [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md).
 
 **Date opened:** 2026-10-31. **Rewritten:** 2026-11-03. **Merged shipped main:** 2026-11-08. **Frozen:** 2026-11-08.
 
 **Git branch:** `v1.15.0-dev`
 
-**Package / image version:** package **`1.15.0`**. About and the footer say **1.15.0** after web is recreated from this tree. The published image stays **1.14.0** (`1.14.0` / `1.14` / `latest`). Pin `1.13.0` stays that release.
+**Package / image version:** package **`1.15.0`**. About and the footer say **1.15.0** after web is recreated from this tree. Image tags `1.15.0`, `1.15`, and `latest` publish with the tag. Pin `1.14.0` stays that release. Pin `1.13.0` stays that release.
 
 **Theme:** architecture plus bug fixes. No new features. Features, themes, and breaking changes go to 2.0. A draft [PLAN_v2.0.0.md](PLAN_v2.0.0.md) is on this branch. It is not this train's scope.
 
@@ -18,7 +18,7 @@
 
 **Related:** [PLAN_v1.14.0.md](PLAN_v1.14.0.md) · [RELEASE_v1.14.0.md](RELEASE_v1.14.0.md) · [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md) · [QA_v1.15.0.md](QA_v1.15.0.md) · [PR_v1.15.0.md](PR_v1.15.0.md)
 
-> Code freeze is set 2026-11-08. Package is **1.15.0**. The published image stays **1.14.0**. No new product work on this branch. [#61](https://github.com/bjorngluck/piherder/issues/61), [#62](https://github.com/bjorngluck/piherder/issues/62), [#63](https://github.com/bjorngluck/piherder/issues/63), and [#64](https://github.com/bjorngluck/piherder/issues/64) shipped in v1.14.0 and are not refiled here. Placeholders only (`host-a`, `example.com`).
+> Ready to ship. Code freeze is set 2026-11-08. Package is **1.15.0**. Image tags `1.15.0`, `1.15`, and `latest` publish with the tag. Pin `1.14.0` stays that release. No new product work on this branch. [#61](https://github.com/bjorngluck/piherder/issues/61), [#62](https://github.com/bjorngluck/piherder/issues/62), [#63](https://github.com/bjorngluck/piherder/issues/63), and [#64](https://github.com/bjorngluck/piherder/issues/64) shipped in v1.14.0 and are not refiled here. Placeholders only (`host-a`, `example.com`).
 
 ---
 
@@ -119,7 +119,7 @@ These are operator tasks. They are not repo changes and they are not GitHub issu
 | Volume prune `dry_run` | Shipped in v1.14, wording at `4e7d7fb`. Best-effort preview of dangling volumes. Not an exact match for `docker volume prune -f`. Deletes nothing. Not this train |
 | Issues #61 to #64 | Shipped in v1.14.0. Not this train |
 | Milestone v1.15.0 | Still to be created by the maintainer |
-| Version bump | Package is **1.15.0** at freeze. About says **1.15.0** after web is recreated from this tree. The published image stays **1.14.0** |
+| Version bump | Package is **1.15.0**. About says **1.15.0** after web is recreated from this tree. Image tags `1.15.0`, `1.15`, and `latest` publish with the tag. Pin `1.14.0` stays that release |
 | 2.0 | Features, themes, and breaking changes. Draft is [PLAN_v2.0.0.md](PLAN_v2.0.0.md). Do not add them here |
 | Demo | The public demo is not pointed at this branch |
 
@@ -163,6 +163,7 @@ The ops track stays beside this order. It does not land as commits.
 | 2026-12-06 | **More QA.** Should, Companions, and the 1.14 regression are signed. Other correctness, Security, and screenshots stay empty. Draft [#101](https://github.com/bjorngluck/piherder/pull/101) stays a draft. |
 | 2026-12-06 | **More QA.** Other correctness and Security are signed. Screenshots stay empty. Draft [#101](https://github.com/bjorngluck/piherder/pull/101) stays a draft. |
 | 2026-12-06 | **QA signed.** Screenshots are wired in the [v1.15 pack](../wiki/assets/screenshots/README.md#v115--pack-status). Release notes are the operator draft. Draft [#101](https://github.com/bjorngluck/piherder/pull/101) stays a draft until asked to mark it ready. |
+| 2026-12-06 | **Ready to ship.** Living docs, the wiki banner, and the README name **1.15.0**. Notes left draft status. Tag and Hub publish wait until asked. Pull request [#101](https://github.com/bjorngluck/piherder/pull/101) is ready for review. |
 
 ---
 
@@ -180,8 +181,8 @@ The ops track stays beside this order. It does not land as commits.
 | 8 | Shoulds | In the tree, except [#71](https://github.com/bjorngluck/piherder/issues/71), which is design only |
 | 9 | Operator QA | Signed 2026-12-06 in [QA_v1.15.0.md](QA_v1.15.0.md), including screenshots and the 1.14 regression |
 | 10 | Release notes and the version pull request | Draft notes are [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md). Draft pull request [#101](https://github.com/bjorngluck/piherder/pull/101). Not tagged |
-| 11 | Freeze | **Set** 2026-11-08. No new product work on this branch. Package is **1.15.0**. The published image stays **1.14.0** |
+| 11 | Freeze | **Set** 2026-11-08. No new product work on this branch. Package is **1.15.0**. Image tags `1.15.0`, `1.15`, and `latest` publish with the tag. Pin `1.14.0` stays that release |
 
 ---
 
-*Frozen 2026-11-08 on `v1.15.0-dev`. Hardening only. Package is 1.15.0. The published image stays 1.14.0. Not tagged. Operator QA is signed 2026-12-06, including screenshots. Milestone v1.15.0 is still to be created by the maintainer. Features, themes, and breaking changes stay in the 2.0 draft.*
+*Ready to ship on `v1.15.0-dev`. Hardening only. Package is 1.15.0. Image tags 1.15.0, 1.15, and latest publish with the tag. Pin 1.14.0 stays that release. Operator QA is signed 2026-12-06, including screenshots. Tag and Hub publish wait until asked. Features, themes, and breaking changes stay in the 2.0 draft.*

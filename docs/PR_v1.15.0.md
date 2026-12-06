@@ -4,9 +4,9 @@
 
 **Base:** `main` · **Head:** `v1.15.0-dev` · [QA_v1.15.0.md](QA_v1.15.0.md): signed 2026-12-06, including screenshots and the 1.14 regression.
 
-**State:** Draft [#101](https://github.com/bjorngluck/piherder/pull/101). Code freeze is set 2026-11-08. Notes are [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md) (draft). Package **1.15.0**. The published image stays **1.14.0**. Not tagged.
+**State:** Ready for review [#101](https://github.com/bjorngluck/piherder/pull/101). Code freeze is set 2026-11-08. Notes are [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md). Package **1.15.0**. Image tags `1.15.0`, `1.15`, and `latest` publish with the tag. Pin `1.14.0` stays that release.
 
-QA is signed. This stays a draft until asked to mark it ready. Merge, the `v1.15.0` tag, the GitHub Release, and the Hub push are a separate ask.
+QA is signed. Merge, the `v1.15.0` tag, the GitHub Release, and the Hub push are a separate ask.
 
 Design: [PLAN_v1.15.0.md](PLAN_v1.15.0.md). Maintainer ticks: [QA_v1.15.0.md](QA_v1.15.0.md). Notes: [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md). Screenshot list: [v1.15 pack](../wiki/assets/screenshots/README.md#v115--pack-status). Wired 2026-12-06.
 
@@ -24,8 +24,8 @@ Alembic `054_job_audit_indexes` is in the tree. Do not apply it while the **1.14
 
 - [x] QA boxes signed in [QA_v1.15.0.md](QA_v1.15.0.md)
 - [x] Screenshots captured and wired. Frames do not show the footer
-- [ ] End-user notes (`RELEASE_v1.15.0.md`) leave draft status
-- [x] Version pull request opened from this file. It stays a draft until the QA boxes are signed
+- [x] End-user notes (`RELEASE_v1.15.0.md`) leave draft status
+- [x] Version pull request opened from this file. Ready for review
 - [ ] Merge to `main`
 - [ ] Tag `v1.15.0` and publish the image (`1.15.0`, `1.15`, `latest`). Pin `1.14.0` stays that release
 - [ ] Public demo, only when asked

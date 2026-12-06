@@ -9,7 +9,7 @@ How to move a running compose install to a newer **git tag or `main`**, pull the
 Upgrades change code *and* schema. A self-backup + unchanged master key is the difference between a smooth pull and an unrecoverable encrypted store.
 
 !!! tip "Prefer tags"
-    Prefer a **tagged production release**. The published tag is **v1.14.0**. **v1.15.0** is frozen and not tagged. Treat untagged `main` as moving. See [Home](../index.md#release-status) · [RELEASE_v1.14.0.md](https://github.com/bjorngluck/piherder/blob/v1.14.0/docs/RELEASE_v1.14.0.md).
+    Prefer a **tagged production release**. This release is **v1.15.0**. Pin `1.14.0` stays that release. Treat untagged `main` as moving. See [Home](../index.md#release-status) · [RELEASE_v1.15.0.md](https://github.com/bjorngluck/piherder/blob/main/docs/RELEASE_v1.15.0.md).
 
 ```bash
 # Config DR first
@@ -17,18 +17,18 @@ Upgrades change code *and* schema. A self-backup + unchanged master key is the d
 # Also snapshot Postgres volume if you can
 
 git fetch --tags
-git checkout v1.14.0
+git checkout v1.15.0
 docker compose pull
 docker compose up -d
 # Alembic runs on web startup
-# optional pin: PIHERDER_IMAGE=bjorngluck/piherder:1.14.0 docker compose up -d
+# optional pin: PIHERDER_IMAGE=bjorngluck/piherder:1.15.0 docker compose up -d
 ```
 
 ## Checklist
 
 - [ ] Self-backup successful (**admin** — Settings → PiHerder backup)  
 - [ ] `PIHERDER_MASTER_KEY` unchanged and backed up offline  
-- [ ] Read the release notes for the version you jump to. Published notes: [v1.14.0](https://github.com/bjorngluck/piherder/blob/v1.14.0/docs/RELEASE_v1.14.0.md)
+- [ ] Read the release notes for the version you jump to. Notes: [v1.15.0](https://github.com/bjorngluck/piherder/blob/main/docs/RELEASE_v1.15.0.md)
 - [ ] `docker compose ps` healthy (image `bjorngluck/piherder:…`)  
 - [ ] Smoke: login, Users recovery (if multi-user), one server, maps/ports, optional template  
 - [ ] Hard-refresh browser once after UI/CSS deploys (query-busted stylesheets)  
@@ -169,17 +169,17 @@ Alembic **051** adds `docker_prune_schedule`. Recreate **web** and **celery-work
 
 ## 1.13.0 → 1.14.0 {#1130--1140}
 
-**v1.14.0** is the published release. Notes: [RELEASE_v1.14.0.md](https://github.com/bjorngluck/piherder/blob/v1.14.0/docs/RELEASE_v1.14.0.md). Image `1.14.0` / `1.14` / `latest`. Pin `1.13.0` stays that release. The next jump is [1.14.0 → 1.15.0](#1140--1150), and that jump is not tagged.
+**v1.14.0** is the previous release. Notes: [RELEASE_v1.14.0.md](https://github.com/bjorngluck/piherder/blob/v1.14.0/docs/RELEASE_v1.14.0.md). Image `1.14.0` / `1.14` stayed current until **1.15.0**. Pin `1.13.0` stays that release. The next jump is [1.14.0 → 1.15.0](#1140--1150).
 
 Alembic **052** (`052_schedule_catchup`) and **053** (`053_alert_mute`) run on web start. Recreate **web** and **celery-worker**. About should say **1.14.0**. Do not apply those revisions by hand before this image is running. Plugin **[0.5.4](https://github.com/bjorngluck/piherder-ha/releases/tag/v0.5.4)** stays the card. Adapter **[0.4.4](https://github.com/bjorngluck/piherder-mcp/releases/tag/v0.4.4)** stays the package. Hosted `/mcp` lists `prune_volumes`. Adapter **0.4.4** does not. The public demo is updated only when asked.
 
 ## 1.14.0 → 1.15.0 {#1140--1150}
 
-**v1.15.0** is frozen and not tagged. Draft notes: [RELEASE_v1.15.0.md](https://github.com/bjorngluck/piherder/blob/v1.15.0-dev/docs/RELEASE_v1.15.0.md). Package on `v1.15.0-dev` is **1.15.0**. The published image stays **1.14.0**. Plan: [PLAN_v1.15.0.md](https://github.com/bjorngluck/piherder/blob/v1.15.0-dev/docs/PLAN_v1.15.0.md). Operator QA is signed 2026-12-06. The v1.15 screenshots are wired. Do not point a fleet at this branch.
+**v1.15.0** is this release. Notes: [RELEASE_v1.15.0.md](https://github.com/bjorngluck/piherder/blob/main/docs/RELEASE_v1.15.0.md). Package **1.15.0**. Image tags `1.15.0`, `1.15`, and `latest` publish with the tag. Pin `1.14.0` stays that release. Plan: [PLAN_v1.15.0.md](https://github.com/bjorngluck/piherder/blob/main/docs/PLAN_v1.15.0.md). Operator QA is signed 2026-12-06. The v1.15 screenshots are wired.
 
 When the tag exists, stop **celery-worker** and **celery-worker-nmap** before the schema change. Recreate **web**. Alembic **054** (`054_job_audit_indexes`) runs on web start. Start **celery-worker** after `/ready` reports migrations ok. Start **celery-worker-nmap** only with `--profile nmap`. About should say **1.15.0**. Do not apply that revision by hand before this image is running. Plugin **[0.5.4](https://github.com/bjorngluck/piherder-ha/releases/tag/v0.5.4)** stays the card. Adapter **[0.4.4](https://github.com/bjorngluck/piherder-mcp/releases/tag/v0.4.4)** stays the package. The public demo is updated only when asked.
 
-Before a lab copy of this branch:
+Before you upgrade:
 
 - [ ] A missing Redis password or a rejected Redis password keeps PiHerder running and shows a notice on every page, including login. Set `REDIS_PASSWORD` and include it in `CELERY_BROKER_URL`, `CELERY_RESULT_BACKEND`, and `REDIS_URL` to clear that notice. The log line has no URL and no password. A connection error does not add a notice. Compose starts Redis with no password when `REDIS_PASSWORD` is unset.
 - [ ] Stock compose uses subnet `192.0.2.0/24` (TEST-NET-1, picked on purpose) and pins Caddy at `192.0.2.10`. There is no client-IP setting to fill in. A home-network proxy is trusted. A public peer cannot spoof forwarded headers. If that subnet is already in use, set `PIHERDER_COMPOSE_SUBNET` and `PIHERDER_CADDY_IP`. The default Compose network name changes from `<project>_default` to `piherder_net`. Reattach containers that used the old network, for example an external Prometheus scraper. `PIHERDER_COMPOSE_NETWORK` sets another name. The default Caddyfile drops `CF-Connecting-IP` and `True-Client-IP` and sets `X-Real-IP` and `X-Forwarded-For` from the TCP peer. Cloudflare is opt-in in the Caddyfile: uncomment the `servers` block, paste the current ranges from https://www.cloudflare.com/ips/, and forward `{client_ip}`.

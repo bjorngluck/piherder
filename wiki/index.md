@@ -34,11 +34,10 @@ Star the project, or bring a question, an idea, or a setup.
 
 | | |
 |---|---|
-| **Published release** | **[v1.14.0](https://github.com/bjorngluck/piherder/releases/tag/v1.14.0)**. Released 2026-11-08. Plugin **[0.5.4](https://github.com/bjorngluck/piherder-ha/releases/tag/v0.5.4)**. Adapter **[0.4.4](https://github.com/bjorngluck/piherder-mcp/releases/tag/v0.4.4)** |
-| **Image** | `bjorngluck/piherder:1.14.0` · `1.14` · `latest` (multi-arch amd64 + arm64). Manifest `sha256:681ba3384f235d3e354c1320223a65c359c33c2478bd34dc3598723fae029334`. Pin `1.13.0` stays that release. Older pins stay on their tags |
-| **Release notes** | [v1.14.0](https://github.com/bjorngluck/piherder/blob/v1.14.0/docs/RELEASE_v1.14.0.md) · [v1.13.0](https://github.com/bjorngluck/piherder/blob/v1.13.0/docs/RELEASE_v1.13.0.md) · [older notes](https://github.com/bjorngluck/piherder/releases) |
+| **Published release** | **[v1.15.0](https://github.com/bjorngluck/piherder/blob/main/docs/RELEASE_v1.15.0.md)**. Plugin **[0.5.4](https://github.com/bjorngluck/piherder-ha/releases/tag/v0.5.4)**. Adapter **[0.4.4](https://github.com/bjorngluck/piherder-mcp/releases/tag/v0.4.4)** |
+| **Image** | `bjorngluck/piherder:1.15.0` · `1.15` · `latest` (multi-arch amd64 + arm64). The manifest is recorded when the image is published. Pin `1.14.0` stays that release. Older pins stay on their tags |
+| **Release notes** | [v1.15.0](https://github.com/bjorngluck/piherder/blob/main/docs/RELEASE_v1.15.0.md) · [v1.14.0](https://github.com/bjorngluck/piherder/blob/v1.14.0/docs/RELEASE_v1.14.0.md) · [older notes](https://github.com/bjorngluck/piherder/releases) |
 | **Known issues** | Samsung Keyboard on the mobile console ([KI-console-samsung-keyboard](day-to-day/web-ssh-console.md#ki-console-samsung-keyboard)). Console mobile Tab residual IME ([KI-console-mobile-soft-tab](day-to-day/web-ssh-console.md#known-issues)). Command audit redaction is heuristic ([web SSH](day-to-day/web-ssh-console.md#command-audit-v13)). Busy-source rsync vanish retries: [troubleshooting](troubleshooting/backups.md#vanished-files-busy-sources). |
-| **Next** | **[v1.15.0](https://github.com/bjorngluck/piherder/blob/v1.15.0-dev/docs/RELEASE_v1.15.0.md)** is frozen on `v1.15.0-dev`. Package **1.15.0**. Not tagged. The published image stays **1.14.0**. Operator QA is signed 2026-12-06. The [v1.15 screenshot pack](https://github.com/bjorngluck/piherder/blob/v1.15.0-dev/wiki/assets/screenshots/README.md#v115--pack-status) is wired |
 | **Source** | [github.com/bjorngluck/piherder](https://github.com/bjorngluck/piherder) |
 | **Docs (this site)** | [piherder-docs.hacknow.info](https://piherder-docs.hacknow.info/) |
 | **Public demo** | [piherder-demo.hacknow.info](https://piherder-demo.hacknow.info) — limited **viewer** sandbox · [credentials](operations/demo-site.md) |

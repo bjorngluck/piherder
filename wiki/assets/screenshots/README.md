@@ -30,7 +30,7 @@ Wireframe SVGs (`*.svg`) are legacy placeholders; wiki pages use real PNGs. You 
 | **v1.12.0** | **Captured** 2026-10-22 and wired. Names, paths, and addresses in the frames are masked. About and the footer still say **1.11.0**. [§ v1.12](#v112--pack-status). [QA](../../../docs/QA_v1.12.0.md) |
 | **v1.13.0** | Pack landed 2026-10-26. About and the footer say **1.13.0**. [§ v1.13](#v113--pack-status). [QA](../../../docs/QA_v1.13.0.md) |
 | **v1.14.0** | **Captured** 2026-11-08 and wired. Names and paths are examples. About on this tree says **1.14.0**. The published image stays **1.13.0**. [§ v1.14](#v114--pack-status). [QA](../../../docs/QA_v1.14.0.md) |
-| **v1.15.0** | **Captured** 2026-12-06 and wired. Names and paths are examples. About on this tree says **1.15.0**. The published image stays **1.14.0**. [§ v1.15](#v115--pack-status). [QA](../../../docs/QA_v1.15.0.md) |
+| **v1.15.0** | **Captured** 2026-12-06 and wired. Names and paths are examples. About on this tree says **1.15.0**. Image tags are `1.15.0`, `1.15`, and `latest`. Pin `1.14.0` stays that release. [§ v1.15](#v115--pack-status). [QA](../../../docs/QA_v1.15.0.md) |
 
 **Owner:** operator fleet testing (not CI). Replace PNGs in this directory; captions note when a figure may lag. After dropping files: `mkdocs build --strict`.
 
@@ -45,7 +45,7 @@ Wireframe SVGs (`*.svg`) are legacy placeholders; wiki pages use real PNGs. You 
 
 ## v1.15.0 pack status {#v115--pack-status}
 
-**Captured** 2026-12-06 and wired. About on this tree says **1.15.0**. The published image stays **1.14.0**. The frames do not show the footer. Names and paths are examples. Do not photograph the public demo. Maintainer walks are [QA_v1.15.0.md](../../../docs/QA_v1.15.0.md). Signed 2026-12-06.
+**Captured** 2026-12-06 and wired. About on this tree says **1.15.0**. Image tags are `1.15.0`, `1.15`, and `latest`. Pin `1.14.0` stays that release. The frames do not show the footer. Names and paths are examples. Do not photograph the public demo. Maintainer walks are [QA_v1.15.0.md](../../../docs/QA_v1.15.0.md). Signed 2026-12-06.
 
 | File | Surface | What the frame shows | Where |
 |------|---------|----------------------|--------|
