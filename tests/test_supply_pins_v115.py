@@ -21,7 +21,7 @@ def test_tag_uses_and_tag_from_are_unpinned():
     ]
     digest = (
         "FROM python:3.12-slim-bookworm"
-        "@sha256:e697c81897302a4c4333bade000d98038fbb21eb064f8ee1fd42d02ebcd9d337\n"
+        "@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64\n"
     )
     assert pins.unpinned_from(digest) == []
     assert pins.unpinned_from("# FROM python:3.12\nFROM scratch\n") == []

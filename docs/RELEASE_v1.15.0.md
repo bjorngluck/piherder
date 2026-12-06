@@ -12,7 +12,7 @@
 
 **Baseline:** `v1.14.0` (2026-11-08)
 
-This is a hardening release. It does not add a feature theme. Maintainer walks in [QA_v1.15.0](QA_v1.15.0.md) are empty. The [v1.15 pack](../wiki/assets/screenshots/README.md#v115--pack-status) is reserved and not captured. There is no version pull request. Do not point a fleet at `v1.15.0-dev`. The public demo stays on the published image.
+This is a hardening release. It does not add a feature theme. Maintainer walks in [QA_v1.15.0](QA_v1.15.0.md) are empty. The [v1.15 pack](../wiki/assets/screenshots/README.md#v115--pack-status) is reserved and not captured. Draft pull request [#101](https://github.com/bjorngluck/piherder/pull/101) stays a draft until those boxes are signed. Do not point a fleet at `v1.15.0-dev`. The public demo stays on the published image.
 
 Home Assistant plugin **[0.5.4](https://github.com/bjorngluck/piherder-ha/releases/tag/v0.5.4)** stays the card. Published adapter **[0.4.4](https://github.com/bjorngluck/piherder-mcp/releases/tag/v0.4.4)** stays the package. Adapter **0.4.5** is [piherder-mcp#10](https://github.com/bjorngluck/piherder-mcp/pull/10) and is not merged, not tagged, and not on PyPI. No new plugin tag and no new adapter tag in this draft.
 
@@ -60,7 +60,7 @@ Issue [#85](https://github.com/bjorngluck/piherder/issues/85). rsync uses the pi
 
 Issue [#95](https://github.com/bjorngluck/piherder/issues/95). An empty leak-guard denylist fails closed. A `jobs` token cannot queue audit retention. That action needs `admin`.
 
-Issue [#96](https://github.com/bjorngluck/piherder/issues/96). Base images in this repo are pinned by digest. GitHub Actions are pinned by commit SHA. CI fails when a `uses:` or a `FROM` is not pinned. The adapter half is pull request 10 and is not in this draft.
+Issue [#96](https://github.com/bjorngluck/piherder/issues/96). Base images in this repo are pinned by digest. GitHub Actions are pinned by commit SHA. CI fails when a `uses:` or a `FROM` is not pinned. On 2026-12-06 the Python, Postgres 16, and Caddy digests moved to the current official indexes. That drops fixable highs in apt, krb5, brotli, and curl. Redis stays on its previous digest. The newer `redis:7-alpine` index adds OpenSSL highs. The refreshed indexes still include highs with no rebuilt official image yet. The adapter half is pull request 10 and is not in this draft.
 
 ### Boot, pages, and job state
 

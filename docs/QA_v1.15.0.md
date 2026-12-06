@@ -14,6 +14,8 @@
 
 **Pull request:** draft [#101](https://github.com/bjorngluck/piherder/pull/101). The checklist is [PR_v1.15.0.md](PR_v1.15.0.md). It stays a draft until these boxes are signed.
 
+**Security re-check (2026-12-06):** no new Python advisory. The open Dependabot alerts on the default branch are the four pyasn1 issues fixed by **0.6.5**. This branch already pins **0.6.5** in `uv.lock` and both requirements lockfiles. GitHub Actions pins match the current major tags. Python, Postgres 16, and Caddy digests moved to the current official indexes. That drops fixable highs in apt, krb5, brotli, and curl. Redis stays on its previous digest. The newer `redis:7-alpine` index adds OpenSSL highs. The refreshed Python, Postgres, and Caddy indexes still include highs with no rebuilt official image yet (PAM, zstd, zlib, OpenSSL, libxml2, busybox). Secret scanning has no open alerts.
+
 This file is **maintainer-only** (repo `docs/`). It is **not** published on the operator wiki.
 
 Plan: [PLAN_v1.15.0.md](PLAN_v1.15.0.md). v1.14 sign-off stays [QA_v1.14.0.md](QA_v1.14.0.md). Do not re-open those boxes.
@@ -120,7 +122,7 @@ Issue [#93](https://github.com/bjorngluck/piherder/issues/93). The process stays
 - [ ] A Redis connection error does not add the banner
 - [ ] With `REDIS_PASSWORD` unset, `docker compose up` still starts Redis
 - [ ] The nmap worker uses `DATABASE_URL`. Host `db` is rewritten to `127.0.0.1` unless `PIHERDER_NMAP_DATABASE_URL` is set
-- [ ] pyasn1 is **0.6.5** in both lockfiles
+- [ ] pyasn1 is **0.6.5** in `uv.lock` and both requirements lockfiles
 
 Issue [#94](https://github.com/bjorngluck/piherder/issues/94).
 
@@ -137,7 +139,7 @@ Issue [#95](https://github.com/bjorngluck/piherder/issues/95).
 - [ ] An empty leak-guard denylist fails closed
 - [ ] A `jobs` token cannot queue audit retention. That action needs `admin` and returns 403 for `jobs`
 
-Issue [#96](https://github.com/bjorngluck/piherder/issues/96). The herder half is on this branch. The adapter half is [piherder-mcp#10](https://github.com/bjorngluck/piherder-mcp/pull/10), not merged and not tagged.
+Issue [#96](https://github.com/bjorngluck/piherder/issues/96). The herder half is on this branch. The adapter half is [piherder-mcp#10](https://github.com/bjorngluck/piherder-mcp/pull/10), not merged and not tagged. The 2026-12-06 digest refresh is recorded above. This walk still checks that every base image and every Action is pinned, and that CI rejects a tag without a digest or SHA.
 
 - [ ] Base images in this repo are pinned by digest. GitHub Actions are pinned by commit SHA. CI fails when a `uses:` or a `FROM` is not pinned
 - [ ] The rsync identity path is quoted, including a path that contains spaces

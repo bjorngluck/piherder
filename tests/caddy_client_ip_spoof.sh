@@ -4,7 +4,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-CADDY_IMAGE="${CADDY_IMAGE:-caddy:2@sha256:36c24ad91a7ff7bc4c87fe22bfa8df3c4b18da0773d73fc12ee2c52b98c0bb7e}"
+CADDY_IMAGE="${CADDY_IMAGE:-caddy:2@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b}"
 NET="ph-caddy-spoof"
 WEB="ph-caddy-spoof-web"
 PROXY="ph-caddy-spoof-caddy"
