@@ -56,7 +56,10 @@ def test_adapter_contract_is_hosted_except_prune_volumes():
         if line.strip()
     ]
     gap = name_gap(catalog_names(tool_catalog()), recorded)
-    assert gap == {"missing_from_right": ["prune_volumes"], "extra_on_right": []}
+    assert gap == {
+        "missing_from_right": ["propose_volume_prune", "prune_volumes"],
+        "extra_on_right": [],
+    }
 
 
 def test_ha_services_are_a_subset_of_hosted_tools():

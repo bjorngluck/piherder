@@ -2141,7 +2141,7 @@ def parse_deleted_volumes(output: str) -> list[str]:
 
 def volume_prune_audit_details(source: str, output: str) -> dict:
     """Audit payload for one unused-volume prune. ``source`` is ui, rest, or mcp."""
-    kind = source if source in ("ui", "rest", "mcp") else "rest"
+    kind = source if source in ("ui", "rest", "mcp", "approval") else "rest"
     return {
         "source": kind,
         "volumes": parse_deleted_volumes(output),

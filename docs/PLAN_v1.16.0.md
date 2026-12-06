@@ -1,6 +1,6 @@
 # PiHerder v1.16.0: ready for 2.0
 
-**Status:** **Opened** 2026-12-06. Vote recorded. Nothing is built. No tag.
+**Status:** **Opened** 2026-12-06. The destructive token scope is in the tree. The rest of the vote is not built. No tag.
 
 **Date opened:** 2026-12-06.
 
@@ -18,7 +18,7 @@
 
 **Related:** [PLAN_v1.15.0.md](PLAN_v1.15.0.md) · [PLAN_v1.14.0.md](PLAN_v1.14.0.md) · [PLAN_v2.0.0.md](PLAN_v2.0.0.md) · [design/71-token-scopes.md](design/71-token-scopes.md)
 
-> Opened 2026-12-06 from shipped `main` after **v1.15.0**. Package stays `1.15.0`. Nothing is built. Issues stay open until asked. Placeholders only (`host-a`, `example.com`).
+> Opened 2026-12-06 from shipped `main` after **v1.15.0**. Package stays `1.15.0`. The destructive scope is in the tree. The rest of the vote is not built. Issues stay open until asked. Placeholders only (`host-a`, `example.com`).
 
 ---
 
@@ -40,18 +40,18 @@ Voted 2026-12-06. Tiers were not assigned before the vote.
 
 | Tier | Lock |
 |------|------|
-| Must | **Destructive token scope.** Issue [#71](https://github.com/bjorngluck/piherder/issues/71). Design is [71-token-scopes.md](design/71-token-scopes.md). An opt-in scope, off by default, set per token. Destructive deletes require it, starting with volume prune. `dry_run` stays on `edit`. Existing `edit` tokens do not gain the scope. The issue stays open until the release |
+| Must | **Destructive token scope.** Issue [#71](https://github.com/bjorngluck/piherder/issues/71). In the tree. Design is [71-token-scopes.md](design/71-token-scopes.md). Scope `destructive` is off by default. `dry_run` stays on `edit`. `confirm` true also needs `destructive`. Existing `edit` tokens do not gain it. A confirm without the scope is HTTP 403 and does not name the volumes. The audit row records `scope`. The issue stays open until the release |
 | Must | **Adapter supply chain.** Issue [#96](https://github.com/bjorngluck/piherder/issues/96), adapter half only. The herder half shipped in v1.15.0 (image digests and pinned Actions). Finish [piherder-mcp#10](https://github.com/bjorngluck/piherder-mcp/pull/10): install CI from the lockfile, and send the caller's `confirm` instead of always sending `confirm` true. Not herder code |
 | Must | **`prune_volumes` on the adapter.** Hosted `/mcp` already lists `prune_volumes`. Adapter **0.4.4** does not, and pull request 10 does not add it. The published adapter gains the tool. The delete is gated by the destructive scope. `dry_run` stays available without that scope. One unreleased adapter line (package **0.4.5**, the line already on pull request 10) covers this row and the [#96](https://github.com/bjorngluck/piherder/issues/96) half. The adapter tag waits until asked |
 | Must | **Deprecation warnings.** Mark the v1 routes and tool fields that 2.0 will change or remove. Do not build `/api/v2`. Do not move piherder-ha or piherder-mcp onto v2 |
-| Must | **One job model for new destructive paths.** A new destructive operation is a job: `pending`, `running`, `succeeded`, `failed`, `cancelled`. The caller gets a job id. Existing v1 calls stay synchronous, including `POST /api/v1/servers/{id}/docker/volumes` and hosted `prune_volumes` |
+| Must | **One job model for new destructive paths.** In the tree. A new destructive operation is a job: `pending`, `running`, `succeeded`, `failed`, `cancelled`. The caller gets a job id. Existing v1 calls stay synchronous, including `POST /api/v1/servers/{id}/docker/volumes` and hosted `prune_volumes` |
 
 ### Should
 
 | Tier | Lock |
 |------|------|
 | Should | **Stricter command-audit redaction.** Cover more pasted secrets (sudo, `read -s`, arguments). The filter stays heuristic. The wiki keeps the warning that a transcript is not secret-free |
-| Should | **Server-side approval.** A destructive agent action creates a proposal that a person approves in the UI. A token with the destructive scope skips that approval only when the owner opts in on that token. Depends on [#71](https://github.com/bjorngluck/piherder/issues/71). The proposal is a job. The tag can ship if this walk slips. The scope still ships |
+| Should | **Server-side approval.** In the tree for unused-volume prune. `POST /api/v1/servers/{id}/destructive-jobs` creates a pending job and does not delete. A person approves it on the Jobs page. `approval_skip` is off unless the owner ticks it. `destructive` does not include it. Immediate `confirm` needs both. The tag can ship if a later walk slips |
 | Should | **Optional scheduler service.** A separate process holds the schedule with a Redis leader lock (one active). Web still runs as one process when the service is off. Hosted `/mcp` stays in web. This does not require a second web replica |
 
 ### Discover
@@ -101,6 +101,8 @@ These stay notes. They are not this train.
 | Date | What changed |
 |------|----------------|
 | 2026-12-06 | **Train opened** from shipped `main` at `2954209` after **v1.15.0**. Package stays `1.15.0`. Must: [#71](https://github.com/bjorngluck/piherder/issues/71), the [#96](https://github.com/bjorngluck/piherder/issues/96) adapter half, `prune_volumes` on the adapter, deprecation warnings, and a job model for new destructive paths. Should: command-audit redaction, server-side approval, optional scheduler service. Discover: [#102](https://github.com/bjorngluck/piherder/issues/102), fine-grained roles. Deferred: Prometheus sensor ignore, scrape status, both console known issues, column profiles, `dns_then_start`, and `/api/v2`. Nothing is built. No pull request. |
+| 2026-12-06 | **Destructive scope.** [#71](https://github.com/bjorngluck/piherder/issues/71) is in the tree. `destructive` is off by default. A volume dry run stays on `edit`. `confirm` true also needs `destructive`. The 403 does not name volumes. The audit row records `scope`. Existing volume prune stays synchronous. The issue stays open. |
+| 2026-12-06 | **Destructive jobs.** A new proposal is a job (`pending`, `running`, `succeeded`, `failed`, `cancelled`) and returns a job id. `POST /api/v1/servers/{id}/destructive-jobs` does not delete. A person approves it on the Jobs page. Immediate `confirm` also needs `approval_skip`, which is off unless the owner ticks it. Existing volume prune stays synchronous. |
 
 ---
 
@@ -110,12 +112,12 @@ These stay notes. They are not this train.
 |---|------|--------|
 | 1 | Open **`v1.16.0-dev`** on shipped `main` | **Done** 2026-12-06 |
 | 2 | Record the vote | **Done** 2026-12-06. This file |
-| 3 | Must, in build order | Not started |
-| 4 | Should | Not started |
+| 3 | Must, in build order | Destructive scope and the job model are in the tree. Deprecation warnings and the adapter cut are not started |
+| 4 | Should | Volume-prune approval is in the tree. Command-audit redaction and the optional scheduler are not started |
 | 5 | Discover, if capacity remains | Not started |
 | 6 | Operator QA, release notes, version pull request | Wait until asked |
 | 7 | Freeze, tag, Hub publish | Wait until asked. Package stays **1.15.0** |
 
 ---
 
-*Opened 2026-12-06. Package stays 1.15.0. Nothing is built. `/api/v2` waits for 2.0.*
+*Opened 2026-12-06. Package stays 1.15.0. The destructive scope is in the tree. The rest of the vote is not built. `/api/v2` waits for 2.0.*

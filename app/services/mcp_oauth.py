@@ -29,7 +29,14 @@ from .password_reset import configured_public_origin
 
 ACCESS_PREFIX = "ph_oa_"
 REFRESH_PREFIX = "mcr_"
-SCOPES = (tok.SCOPE_READ, tok.SCOPE_JOBS, tok.SCOPE_EDIT, tok.SCOPE_FILES)
+SCOPES = (
+    tok.SCOPE_READ,
+    tok.SCOPE_JOBS,
+    tok.SCOPE_EDIT,
+    tok.SCOPE_FILES,
+    tok.SCOPE_DESTRUCTIVE,
+    tok.SCOPE_APPROVAL_SKIP,
+)
 ACCESS_TTL = timedelta(hours=1)
 REFRESH_TTL = timedelta(days=30)
 CODE_TTL = timedelta(minutes=5)

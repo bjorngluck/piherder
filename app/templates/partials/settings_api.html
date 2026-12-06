@@ -104,6 +104,7 @@ curl -sS "{{ public_url|default('') }}/openapi.json" | head -c 200</pre>
                 <span class="block text-xs text-muted mt-0.5">
                   Fills the name with <code class="font-mono">mcp-…</code> and leaves only <code class="font-mono">read</code> checked.
                   Add <code class="font-mono">jobs</code>, <code class="font-mono">edit</code>, or <code class="font-mono">files</code> below if this agent should do more than look.
+                  <code class="font-mono">destructive</code> and <code class="font-mono">approval_skip</code> stay off until you tick them.
                 </span>
               </span>
             </label>
@@ -137,6 +138,14 @@ curl -sS "{{ public_url|default('') }}/openapi.json" | head -c 200</pre>
               <label class="flex items-center gap-2 min-h-10" title="GET users, tokens, and the audit log">
                 <input type="checkbox" name="scope_admin" id="api-scope-admin" value="1">
                 <span>admin</span>
+              </label>
+              <label class="flex items-center gap-2 min-h-10" title="Delete unused Docker volumes. edit does not include this.">
+                <input type="checkbox" name="scope_destructive" id="api-scope-destructive" value="1" data-testid="api-scope-destructive">
+                <span>destructive</span>
+              </label>
+              <label class="flex items-center gap-2 min-h-10" title="Delete immediately. destructive does not include this.">
+                <input type="checkbox" name="scope_approval_skip" id="api-scope-approval-skip" value="1" data-testid="api-scope-approval-skip">
+                <span>approval_skip</span>
               </label>
             </div>
           </div>
@@ -307,6 +316,14 @@ curl -sS "{{ public_url|default('') }}/openapi.json" | head -c 200</pre>
                   <label class="flex items-center gap-2 min-h-10">
                     <input type="checkbox" name="scope_admin" value="1" {% if 'admin' in t.scopes %}checked{% endif %}>
                     <span>admin</span>
+                  </label>
+                  <label class="flex items-center gap-2 min-h-10">
+                    <input type="checkbox" name="scope_destructive" value="1" {% if 'destructive' in t.scopes %}checked{% endif %}>
+                    <span>destructive</span>
+                  </label>
+                  <label class="flex items-center gap-2 min-h-10">
+                    <input type="checkbox" name="scope_approval_skip" value="1" {% if 'approval_skip' in t.scopes %}checked{% endif %}>
+                    <span>approval_skip</span>
                   </label>
                 </div>
               </div>

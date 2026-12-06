@@ -28,7 +28,7 @@ Authorization: Bearer ph_<secret>
 
 ### Mint for an MCP agent
 
-In Settings → API management → **Create new token**, tick **MCP agent**. The name fills in as `mcp-…` and only **read** stays checked. Add **jobs**, **edit**, or **files** if this agent should do more than look. Leave the IP allowlist empty for a roaming laptop; use a LAN CIDR for a fixed agent host.
+In Settings → API management → **Create new token**, tick **MCP agent**. The name fills in as `mcp-…` and only **read** stays checked. Add **jobs**, **edit**, or **files** if this agent should do more than look. **destructive** stays off until you tick it. Leave the IP allowlist empty for a roaming laptop; use a LAN CIDR for a fixed agent host.
 
 After create or rotate, copy the secret **and** the one-time **hosted MCP** block (URL ending in `/mcp`, plus `Authorization: Bearer`). The token is not a query parameter. A collapsed **Local / air-gapped** block still shows `uvx piherder-mcp`. The plaintext is never shown again. Details: [Agents (MCP)](mcp.md).
 
@@ -41,6 +41,8 @@ After create or rotate, copy the secret **and** the one-time **hosted MCP** bloc
 | `edit` | `PATCH …/features` (feature flags) |
 | `files` | Host Files fleet list / download / upload / mkdir / rename / empty-delete — not in default scopes. Privileged, zip, edit, chmod, recursive delete stay UI + 2FA. Richer Files token API is still out of 1.4. |
 | `admin` | GET users, API tokens, and the audit log. Off unless you tick it. `read` does not include it. Responses omit the password hash, the TOTP secret, the token secret, the token hash, and the token prefix. No write route. |
+| `destructive` | Allow an unused-volume delete. Off unless you tick it. `edit` does not include it. A dry run stays on `edit`. |
+| `approval_skip` | Delete immediately when `confirm` is true. Off unless you tick it. `destructive` does not include it. Without it, the agent creates a job and a person approves it on the Jobs page. A confirm without this scope is HTTP 403 and does not name the volumes. |
 | `feature:backup` | Restrict `jobs` to backup-related types when any `feature:*` is set |
 | `feature:os` | OS patch / OS update-check jobs (apt **or** HAOS `ha` CLI when `os_type=haos`) |
 | `feature:docker` | Container patch, container update-check, compose stack check/deploy/stop/start/restart, and template deploy/redeploy jobs |

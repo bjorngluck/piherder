@@ -587,6 +587,8 @@
     var scopeEdit = document.getElementById('api-scope-edit');
     var scopeFiles = document.getElementById('api-scope-files');
     var scopeAdmin = document.getElementById('api-scope-admin');
+    var scopeDestructive = document.getElementById('api-scope-destructive');
+    var scopeApprovalSkip = document.getElementById('api-scope-approval-skip');
     var expiresPreset = document.getElementById('api-token-expires-preset');
     var expiresAt = document.getElementById('api-token-expires-at');
     var mcpName = form.getAttribute('data-mcp-name') || 'mcp-agent';
@@ -601,6 +603,8 @@
       if (scopeEdit && on) scopeEdit.checked = false;
       if (scopeFiles && on) scopeFiles.checked = false;
       if (scopeAdmin && on) scopeAdmin.checked = false;
+      if (scopeDestructive && on) scopeDestructive.checked = false;
+      if (scopeApprovalSkip && on) scopeApprovalSkip.checked = false;
       if (nameInput && on && (!touchedName || !nameInput.value || nameInput.value.indexOf('mcp-') === 0)) {
         nameInput.value = mcpName;
         touchedName = false;

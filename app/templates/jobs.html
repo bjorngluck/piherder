@@ -164,7 +164,7 @@
             class="audit-event-hit"
             data-ph-click="showJobDetailsModal" data-ph-list="JOBS" data-ph-index="{{ loop.index0 }}">
       <div class="audit-event-top">
-        <span class="status-pill {{ 'status-success' if sd == 'success' else 'status-failed' if sd == 'failed' else 'status-running' if sd in ('running','pending') else 'status-cancelled' }}">
+        <span class="status-pill {{ 'status-success' if sd in ('success', 'succeeded') else 'status-failed' if sd == 'failed' else 'status-running' if sd in ('running','pending') else 'status-cancelled' }}">
           {{ sd }}
         </span>
         <span class="action-pill">{{ j.job_type_label or j.job_type }}</span>
@@ -186,6 +186,16 @@
       </div>
       <div class="audit-event-summary">{{ j.summary or j.current or '—' }}</div>
     </button>
+    {% if j.approvable %}
+    <div class="mt-2 flex flex-wrap gap-2">
+      <button type="button"
+              class="btn btn-primary text-xs min-h-11 px-3"
+              data-job-approve="{{ j.id }}"
+              data-job-label="{{ (j.job_type_label or j.job_type or 'Job') | e }} #{{ j.id }}">
+        Approve
+      </button>
+    </div>
+    {% endif %}
     {% if j.cancellable %}
     {# Outside the row button — do not stopPropagation here or the document
        cancel handler never sees the click (modal cancel was fine; list was not). #}
@@ -251,6 +261,7 @@ const JOBS = {{ jobs | tojson }};
         <div id="job-detail-meta" class="audit-detail-meta"></div>
       </div>
       <div class="flex flex-wrap gap-2 flex-shrink-0">
+        <button type="button" id="job-detail-approve" class="btn btn-primary min-h-11 text-sm px-3 hidden">Approve</button>
         <button type="button" id="job-detail-cancel" class="btn btn-danger min-h-11 text-sm px-3 hidden">Cancel job</button>
         <button type="button" id="job-detail-undo" class="btn btn-secondary min-h-11 text-sm px-3 hidden">Undo move</button>
         <button type="button" id="job-detail-dest-recover" class="btn btn-secondary min-h-11 text-sm px-3 hidden">Inspect destination</button>
@@ -268,7 +279,7 @@ function esc(s) {
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 function statusClass(sd) {
-  if (sd === 'success') return 'status-success';
+  if (sd === 'success' || sd === 'succeeded') return 'status-success';
   if (sd === 'failed') return 'status-failed';
   if (sd === 'running' || sd === 'pending') return 'status-running';
   return 'status-cancelled';
@@ -282,6 +293,7 @@ function renderJobDetailsModal(job, opts) {
   const pre = document.getElementById('job-details-content');
   const title = document.getElementById('job-detail-title');
   const meta = document.getElementById('job-detail-meta');
+  const approveBtn = document.getElementById('job-detail-approve');
   const cancelBtn = document.getElementById('job-detail-cancel');
   const undoBtn = document.getElementById('job-detail-undo');
   const destBtn = document.getElementById('job-detail-dest-recover');
@@ -300,10 +312,10 @@ function renderJobDetailsModal(job, opts) {
     if (job.summary) parts.push('<span style="flex-basis:100%"><strong>Summary</strong> ' + esc(job.summary) + '</span>');
     if (job.current && !job.done) parts.push('<span><strong>Phase</strong> ' + esc(job.current) + '</span>');
     if (job.done) {
-      var doneCls = job.status === 'success' ? 'banner-success' : (job.status === 'failed' ? 'banner-error' : 'banner-warning');
+      var doneCls = (job.status === 'success' || job.status === 'succeeded') ? 'banner-success' : (job.status === 'failed' ? 'banner-error' : 'banner-warning');
       parts.push(
         '<span style="flex-basis:100%" class="mt-1 p-2 rounded border border-border text-xs ' + doneCls + '">' +
-        (job.status === 'success' ? '✓ Finished successfully' :
+        ((job.status === 'success' || job.status === 'succeeded') ? '✓ Finished successfully' :
          job.status === 'failed' ? '✗ Finished with failure' :
          'Finished · ' + esc(job.status)) +
         (job.summary ? ' — ' + esc(job.summary) : '') +
@@ -337,6 +349,16 @@ function renderJobDetailsModal(job, opts) {
     } else {
       destBtn.classList.add('hidden');
       delete destBtn.dataset.parentJob;
+    }
+  }
+  if (approveBtn) {
+    if (job.approvable) {
+      approveBtn.classList.remove('hidden');
+      approveBtn.dataset.jobApprove = String(job.id);
+      approveBtn.dataset.jobLabel = (job.job_type_label || job.job_type || 'Job') + ' #' + job.id;
+    } else {
+      approveBtn.classList.add('hidden');
+      delete approveBtn.dataset.jobApprove;
     }
   }
   if (cancelBtn) {
@@ -606,6 +628,61 @@ document.addEventListener('click', function (e) {
   var id = btn.getAttribute('data-job-cancel');
   var label = btn.getAttribute('data-job-label') || ('Job #' + id);
   if (id) cancelJobById(id, label);
+}, true);
+
+async function approveJobById(jobId, label) {
+  var ok = true;
+  if (window.PiHerderConfirm) {
+    ok = await window.PiHerderConfirm.ask({
+      title: 'Approve volume prune',
+      message: 'Approve ' + (label || ('job #' + jobId)) + '?\n\nThis deletes unused Docker volumes on that host.',
+      confirmLabel: 'Approve',
+      cancelLabel: 'Not now',
+      danger: true
+    });
+  } else {
+    ok = window.confirm('Approve job #' + jobId + '? This deletes unused Docker volumes.');
+  }
+  if (!ok) return;
+  try {
+    var res = await fetch('/jobs/' + encodeURIComponent(jobId) + '/approve', {
+      method: 'POST',
+      headers: {
+        'Accept': 'application/json',
+        'X-Piherder-Approve': '1'
+      },
+      credentials: 'same-origin'
+    });
+    var data = null;
+    try { data = await res.json(); } catch (_) {}
+    if (res.ok && data && data.ok) {
+      window.location.href = '/jobs?approved=' + encodeURIComponent(jobId);
+      return;
+    }
+    var err = (data && data.error) || ('HTTP ' + res.status);
+    if (window.PiHerderConfirm) {
+      await window.PiHerderConfirm.ask({
+        title: 'Could not approve',
+        message: String(err),
+        confirmLabel: 'OK',
+        cancelLabel: 'Close',
+        danger: false
+      });
+    } else {
+      alert(err);
+    }
+  } catch (e) {
+    alert('Network error approving job');
+  }
+}
+document.addEventListener('click', function (e) {
+  var btn = e.target && e.target.closest ? e.target.closest('[data-job-approve]') : null;
+  if (!btn) return;
+  e.preventDefault();
+  e.stopPropagation();
+  var id = btn.getAttribute('data-job-approve');
+  var label = btn.getAttribute('data-job-label') || ('Job #' + id);
+  if (id) approveJobById(id, label);
 }, true);
 
 (function () {

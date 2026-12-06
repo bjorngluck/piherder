@@ -112,8 +112,11 @@ _SERVER_INSTRUCTIONS = (
     "dry_run is a best-effort preview of dangling volumes and their sizes. It deletes nothing. "
     "That set can differ slightly from what docker volume prune -f removes on newer Docker versions, "
     "and there is a small time gap between the dry run and the delete. It is not an exact match. "
+    "A dry run needs the edit scope. confirm true also needs destructive and approval_skip. "
+    "edit does not include destructive. destructive does not include approval_skip. "
+    "Without approval_skip, propose_volume_prune creates a job and does not delete. "
     "Dry-run first and get a human's OK before confirm true. "
-    "It needs the edit scope. It is not a docker_prune job and it has no schedule. "
+    "It is not a docker_prune job and it has no schedule. "
     "prune_build_cache clears the Docker build cache and the buildx cache. "
     "It needs the edit scope. It is not a docker_prune job and it has no schedule. "
     "Do not invent SSH, undo, a console, token admin, "
@@ -326,7 +329,7 @@ def tool_catalog() -> list[dict[str, Any]]:
                 "Start a Docker prune job. Needs the edit scope. "
                 "prune_type is images, containers, both, or networks. "
                 "both is dangling images and exited containers. "
-                "Unused volumes are prune_volumes. dry_run is a best-effort preview of dangling volumes, not an exact match. confirm true deletes them. "
+                "Unused volumes are prune_volumes. dry_run is a best-effort preview of dangling volumes, not an exact match. confirm true deletes them and needs the destructive scope. "
                 "HTTP 202 means accepted. HTTP 409 means a prune is already active: "
                 "poll get_job and do not start another."
             ),
@@ -361,9 +364,10 @@ def tool_catalog() -> list[dict[str, Any]]:
                 "dry_run true is a best-effort preview of dangling volumes and sizes. It deletes nothing. "
                 "That set can differ slightly from what docker volume prune -f removes on newer Docker versions, "
                 "and there is a small time gap between the dry run and the delete. It is not an exact match. "
-                "confirm is not required for a dry run. "
-                "confirm true deletes them and writes one audit row. "
-                "Needs the edit scope. Not a docker_prune job and not scheduled. "
+                "confirm is not required for a dry run. A dry run needs the edit scope. "
+                "confirm true deletes them only when the token also has destructive and approval_skip, and writes one audit row. "
+                "edit does not include destructive. destructive does not include approval_skip. "
+                "Not a docker_prune job and not scheduled. "
                 "Dry-run first and get a human's OK."
             ),
             "scope": tok_svc.SCOPE_EDIT,
@@ -372,7 +376,7 @@ def tool_catalog() -> list[dict[str, Any]]:
                     "server_id": sid,
                     "confirm": {
                         "type": "boolean",
-                        "description": "Must be true to delete. Not required when dry_run is true.",
+                        "description": "Must be true to delete. Needs destructive and approval_skip. Not required when dry_run is true.",
                     },
                     "dry_run": {
                         "type": "boolean",
@@ -387,6 +391,29 @@ def tool_catalog() -> list[dict[str, Any]]:
                 "idempotentHint": False,
                 "openWorldHint": True,
             },
+        },
+        {
+            "name": "propose_volume_prune",
+            "description": (
+                "Propose an unused-volume prune. Creates a pending job and does not delete. "
+                "A person approves it on the Jobs page. "
+                "Needs the edit scope. "
+                "idempotency_key returns the same job instead of starting another. "
+                "Immediate delete is prune_volumes with confirm true, and that also needs "
+                "destructive and approval_skip."
+            ),
+            "scope": tok_svc.SCOPE_EDIT,
+            "inputSchema": _obj_schema(
+                {
+                    "server_id": sid,
+                    "idempotency_key": {
+                        "type": "string",
+                        "description": "Optional. The same key returns the same job.",
+                    },
+                },
+                ["server_id"],
+            ),
+            "annotations": _WRITE_ANN,
         },
         {
             "name": "trigger_job",
@@ -1158,6 +1185,20 @@ async def call_tool(
                 )
             finally:
                 api_v1.volume_prune_source.reset(source)
+        elif name == "propose_volume_prune":
+            from starlette.concurrency import run_in_threadpool
+
+            raw = await run_in_threadpool(
+                api_v1.create_destructive_job,
+                _require_int(args, "server_id"),
+                api_v1.DestructiveJobBody(
+                    action="volume_prune",
+                    idempotency_key=_opt_str(args, "idempotency_key") or None,
+                ),
+                session,
+                auth,
+            )
+            _status_code, payload = _unwrap_json(raw)
         elif name == "trigger_job":
             job_type = _opt_str(args, "job_type").strip().lower()
             if job_type not in MCP_JOB_TYPES:

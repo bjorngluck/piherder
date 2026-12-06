@@ -43,7 +43,7 @@ class ApiAuth:
         self.client_ip = client_ip
 
     def require(self, scope: str) -> None:
-        """Enforce a capability scope (read | jobs | edit | files | admin)."""
+        """Enforce a capability scope (read, jobs, edit, files, admin, or destructive)."""
         if scope not in tok_svc.CAPABILITY_SCOPES:
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -1546,13 +1546,15 @@ class VolumePruneBody(BaseModel):
     "/servers/{server_id}/docker/volumes",
     summary="Prune unused Docker volumes",
     description=(
-        "Requires scope `edit`. dry_run true is a best-effort preview. "
-        "It lists dangling volumes and sizes and deletes nothing. "
+        "A dry run needs scope `edit`. It lists dangling volumes and sizes and deletes nothing. "
         "That set can differ slightly from what docker volume prune -f removes "
         "on newer Docker versions, and there is a small time gap between the dry run and the delete. "
         "It is not an exact match. confirm is not required for a dry run. "
-        "dry_run false still requires confirm true and runs docker volume prune -f. "
-        "That path writes one audit row with source, deleted names, and bytes reclaimed. "
+        "confirm true also needs scopes `destructive` and `approval_skip`, then runs docker volume prune -f. "
+        "edit does not include destructive. destructive does not include approval_skip. "
+        "A confirm without those scopes is HTTP 403 and does not name the volumes. "
+        "Without approval_skip, POST /destructive-jobs creates a pending job and does not delete. "
+        "The delete writes one audit row with source, deleted names, bytes reclaimed, and the scope. "
         "Not a docker_prune job and not scheduled. "
         "The host page queues a separate docker_prune job. Hosted prune_volumes "
         "calls this route. Adapter 0.4.4 does not list that tool. "
@@ -1590,6 +1592,8 @@ def prune_volumes(
         }
     if body.confirm is not True:
         raise HTTPException(status_code=400, detail="confirm must be true")
+    auth.require(tok_svc.SCOPE_DESTRUCTIVE)
+    auth.require(tok_svc.SCOPE_APPROVAL_SKIP)
     try:
         result = docker_svc.prune_unused(server, prune_type="volumes")
     except Exception as exc:
@@ -1598,6 +1602,7 @@ def prune_volumes(
     output = str(result.get("output") or "")[:1500]
     source = volume_prune_source.get()
     details = docker_svc.volume_prune_audit_details(source, output)
+    details["scope"] = tok_svc.SCOPE_DESTRUCTIVE
     names = details["volumes"]
     reclaimed = details["bytes_reclaimed"]
     audit = record_server_audit(
@@ -1621,6 +1626,57 @@ def prune_volumes(
         "volumes": names,
         "bytes_reclaimed": reclaimed,
     }
+
+
+class DestructiveJobBody(BaseModel):
+    """A proposal. Does not delete. A person approves the job."""
+
+    action: str = "volume_prune"
+    idempotency_key: str | None = None
+
+
+@router.post(
+    "/servers/{server_id}/destructive-jobs",
+    summary="Propose a destructive job",
+    description=(
+        "Requires scope edit. Creates a pending job and does not delete. "
+        "A person approves it on the Jobs page. "
+        "action is volume_prune. "
+        "An optional idempotency_key returns the same job instead of starting another. "
+        "Immediate delete stays on POST /docker/volumes and needs destructive and approval_skip."
+    ),
+)
+def create_destructive_job(
+    server_id: int,
+    body: DestructiveJobBody,
+    session: Session = Depends(get_session),
+    auth: ApiAuth = Depends(get_api_auth),
+):
+    from ..services import destructive_jobs
+    from ..services.demo import http_403_if_demo
+
+    server = session.get(Server, server_id)
+    if not server:
+        raise HTTPException(404, detail="Server not found")
+    auth.require(tok_svc.SCOPE_EDIT)
+    auth.require_feature("docker")
+    auth.require_server_feature(server, "docker")
+    http_403_if_demo("docker_write")
+    try:
+        job, created = destructive_jobs.create_proposal(
+            session,
+            server,
+            action=body.action,
+            idempotency_key=body.idempotency_key,
+            token_id=auth.token_id,
+            token_name=auth.token_name,
+        )
+    except destructive_jobs.DestructiveJobError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
+    payload = destructive_jobs.public_job(job)
+    if created:
+        return JSONResponse(status_code=202, content=payload)
+    return payload
 
 
 class MoveCreateBody(BaseModel):

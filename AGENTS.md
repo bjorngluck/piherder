@@ -14,7 +14,7 @@ Anything committed here is public. Use generic names in code, tests, docs, and c
 
 ## Current train
 
-`v1.16.0` is open on `v1.16.0-dev`. The vote is `docs/PLAN_v1.16.0.md` (2026-12-06). Package stays `1.15.0` until freeze. Nothing is built. No pull request, release notes, tag, or Hub publish until asked. Issues stay open until asked.
+`v1.16.0` is open on `v1.16.0-dev`. The vote is `docs/PLAN_v1.16.0.md` (2026-12-06). Package stays `1.15.0` until freeze. The destructive token scope ([#71](https://github.com/bjorngluck/piherder/issues/71)) and the proposal job are in the tree. Immediate volume delete also needs `approval_skip`. Deprecation warnings, the adapter cut, and the rest of the vote are not built. No pull request, release notes, tag, or Hub publish until asked. Issues stay open until asked.
 
 Must: [#71](https://github.com/bjorngluck/piherder/issues/71), the [#96](https://github.com/bjorngluck/piherder/issues/96) adapter half, `prune_volumes` on the adapter, deprecation warnings, and a job model for new destructive paths. Should: command-audit redaction, server-side approval, optional scheduler. Discover: [#102](https://github.com/bjorngluck/piherder/issues/102), fine-grained roles. `/api/v2` is deferred.
 

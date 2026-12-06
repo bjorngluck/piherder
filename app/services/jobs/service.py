@@ -352,6 +352,7 @@ JOB_TYPE_LABELS = {
     "service_migrate_dest_recover": "Stop dest, start source",
     "host_facts": "Host facts",
     "host_bootstrap": "Host tool bootstrap",
+    "destructive_proposal": "Volume prune approval",
 }
 
 
@@ -510,8 +511,9 @@ def job_public_dict(job: Job, *, detail: bool = False) -> dict:
         "summary": summary,
         "scheduled": bool(details.get("scheduled")),
         "log_tail": list(log_lines)[-tail_n:] if log_lines else [],
-        "done": job.status in ("success", "failed", "cancelled"),
+        "done": job.status in ("success", "succeeded", "failed", "cancelled"),
         "cancellable": job.status in ("pending", "running"),
+        "approvable": job.job_type == "destructive_proposal" and job.status == "pending",
         "os_steps": details.get("os_steps"),
         "error": details.get("error"),
         "redirect_url": details.get("redirect_url"),

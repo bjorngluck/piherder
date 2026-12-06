@@ -38,7 +38,19 @@ SCOPE_JOBS = "jobs"
 SCOPE_EDIT = "edit"
 SCOPE_FILES = "files"
 SCOPE_ADMIN = "admin"
-CAPABILITY_SCOPES = frozenset({SCOPE_READ, SCOPE_JOBS, SCOPE_EDIT, SCOPE_FILES, SCOPE_ADMIN})
+SCOPE_DESTRUCTIVE = "destructive"
+SCOPE_APPROVAL_SKIP = "approval_skip"
+CAPABILITY_SCOPES = frozenset(
+    {
+        SCOPE_READ,
+        SCOPE_JOBS,
+        SCOPE_EDIT,
+        SCOPE_FILES,
+        SCOPE_ADMIN,
+        SCOPE_DESTRUCTIVE,
+        SCOPE_APPROVAL_SKIP,
+    }
+)
 
 # Feature scopes (restrict which server features a token may act on)
 FEATURE_BACKUP = "feature:backup"
@@ -103,6 +115,13 @@ SCOPE_HELP = {
     SCOPE_EDIT: "Change server feature flags (PATCH)",
     SCOPE_FILES: "Host Files list / download / upload / mkdir / rename / delete (fleet identity only)",
     SCOPE_ADMIN: "Read users, API tokens, and the audit log (GET). Not included in read.",
+    SCOPE_DESTRUCTIVE: (
+        "Allow unused-volume deletes. Not included in edit. A dry run stays on edit."
+    ),
+    SCOPE_APPROVAL_SKIP: (
+        "Delete immediately when confirm is true. "
+        "Not included in destructive. Without this, a person approves a job first."
+    ),
     FEATURE_BACKUP: "Limit jobs/edits to the Backups feature",
     FEATURE_OS: "Limit jobs/edits to the OS patch feature",
     FEATURE_DOCKER: "Limit jobs/edits to Docker / containers feature",

@@ -128,7 +128,7 @@ Timezone, security policy, **console limits**, fleet defaults, PiHerder self-bac
 
 **Where:** **Settings** (`/herder-backups?tab=general`) → **Security policy**. **Available from v1.3.**
 
-Hosted MCP `prune_volumes` lets an edit token permanently delete unused Docker volumes. This is accepted for disk housekeeping. Agents should dry_run first and get a human OK. Use a token without edit or without the docker feature if you don't want that.
+Hosted MCP `prune_volumes` dry-run needs `edit`. `confirm` true also needs `destructive`. `edit` does not include that scope. Agents should dry_run first and get a human OK. Use a token without `destructive`, or without the docker feature, if you don't want a delete.
 
 | Setting | Effect |
 |---------|--------|
