@@ -175,7 +175,7 @@ Alembic **052** (`052_schedule_catchup`) and **053** (`053_alert_mute`) run on w
 
 ## 1.14.0 → 1.15.0 {#1140--1150}
 
-**v1.15.0** is frozen and not tagged. Draft notes: [RELEASE_v1.15.0.md](https://github.com/bjorngluck/piherder/blob/v1.15.0-dev/docs/RELEASE_v1.15.0.md). Package on `v1.15.0-dev` is **1.15.0**. The published image stays **1.14.0**. Plan: [PLAN_v1.15.0.md](https://github.com/bjorngluck/piherder/blob/v1.15.0-dev/docs/PLAN_v1.15.0.md). [QA](https://github.com/bjorngluck/piherder/blob/v1.15.0-dev/docs/QA_v1.15.0.md) walks are empty. Screenshot names are reserved and not captured. Do not point a fleet at this branch.
+**v1.15.0** is frozen and not tagged. Draft notes: [RELEASE_v1.15.0.md](https://github.com/bjorngluck/piherder/blob/v1.15.0-dev/docs/RELEASE_v1.15.0.md). Package on `v1.15.0-dev` is **1.15.0**. The published image stays **1.14.0**. Plan: [PLAN_v1.15.0.md](https://github.com/bjorngluck/piherder/blob/v1.15.0-dev/docs/PLAN_v1.15.0.md). Operator QA is signed 2026-12-06. The v1.15 screenshots are wired. Do not point a fleet at this branch.
 
 When the tag exists, stop **celery-worker** and **celery-worker-nmap** before the schema change. Recreate **web**. Alembic **054** (`054_job_audit_indexes`) runs on web start. Start **celery-worker** after `/ready` reports migrations ok. Start **celery-worker-nmap** only with `--profile nmap`. About should say **1.15.0**. Do not apply that revision by hand before this image is running. Plugin **[0.5.4](https://github.com/bjorngluck/piherder-ha/releases/tag/v0.5.4)** stays the card. Adapter **[0.4.4](https://github.com/bjorngluck/piherder-mcp/releases/tag/v0.4.4)** stays the package. The public demo is updated only when asked.
 

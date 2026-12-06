@@ -1,6 +1,6 @@
 # PiHerder v1.15.0: hardening
 
-**Status:** **Frozen** 2026-11-08 on `v1.15.0-dev`. [QA_v1.15.0.md](QA_v1.15.0.md): every walk except screenshots is signed 2026-12-06. Screenshots are still empty. Package is **1.15.0**. The published image stays **1.14.0**. No v1.15 tag. Draft notes: [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md).
+**Status:** **Frozen** 2026-11-08 on `v1.15.0-dev`. [QA_v1.15.0.md](QA_v1.15.0.md) is signed 2026-12-06, including screenshots. Package is **1.15.0**. The published image stays **1.14.0**. No v1.15 tag. Draft notes: [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md).
 
 **Date opened:** 2026-10-31. **Rewritten:** 2026-11-03. **Merged shipped main:** 2026-11-08. **Frozen:** 2026-11-08.
 
@@ -162,6 +162,7 @@ The ops track stays beside this order. It does not land as commits.
 | 2026-12-06 | **Partial QA.** Boot and logging, NameErrors, Locks, and CI and migrations are signed. The other walks in [QA_v1.15.0.md](QA_v1.15.0.md) stay empty. Draft [#101](https://github.com/bjorngluck/piherder/pull/101) stays a draft. |
 | 2026-12-06 | **More QA.** Should, Companions, and the 1.14 regression are signed. Other correctness, Security, and screenshots stay empty. Draft [#101](https://github.com/bjorngluck/piherder/pull/101) stays a draft. |
 | 2026-12-06 | **More QA.** Other correctness and Security are signed. Screenshots stay empty. Draft [#101](https://github.com/bjorngluck/piherder/pull/101) stays a draft. |
+| 2026-12-06 | **QA signed.** Screenshots are wired in the [v1.15 pack](../wiki/assets/screenshots/README.md#v115--pack-status). Release notes are the operator draft. Draft [#101](https://github.com/bjorngluck/piherder/pull/101) stays a draft until asked to mark it ready. |
 
 ---
 
@@ -177,10 +178,10 @@ The ops track stays beside this order. It does not land as commits.
 | 6 | Rest of Must correctness ([#82](https://github.com/bjorngluck/piherder/issues/82), [#83](https://github.com/bjorngluck/piherder/issues/83), [#87](https://github.com/bjorngluck/piherder/issues/87)) | In the tree |
 | 7 | Security ([#84](https://github.com/bjorngluck/piherder/issues/84), [#85](https://github.com/bjorngluck/piherder/issues/85), [#92](https://github.com/bjorngluck/piherder/issues/92), [#93](https://github.com/bjorngluck/piherder/issues/93), [#94](https://github.com/bjorngluck/piherder/issues/94), [#95](https://github.com/bjorngluck/piherder/issues/95), [#96](https://github.com/bjorngluck/piherder/issues/96), [#97](https://github.com/bjorngluck/piherder/issues/97)) | In the tree |
 | 8 | Shoulds | In the tree, except [#71](https://github.com/bjorngluck/piherder/issues/71), which is design only |
-| 9 | Operator QA | [QA_v1.15.0.md](QA_v1.15.0.md). Every walk except screenshots is signed 2026-12-06. Screenshot names are reserved and not captured |
+| 9 | Operator QA | Signed 2026-12-06 in [QA_v1.15.0.md](QA_v1.15.0.md), including screenshots and the 1.14 regression |
 | 10 | Release notes and the version pull request | Draft notes are [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md). Draft pull request [#101](https://github.com/bjorngluck/piherder/pull/101). Not tagged |
 | 11 | Freeze | **Set** 2026-11-08. No new product work on this branch. Package is **1.15.0**. The published image stays **1.14.0** |
 
 ---
 
-*Frozen 2026-11-08 on `v1.15.0-dev`. Hardening only. Package is 1.15.0. The published image stays 1.14.0. Not tagged. Every QA walk except screenshots is signed 2026-12-06. Milestone v1.15.0 is still to be created by the maintainer. Features, themes, and breaking changes stay in the 2.0 draft.*
+*Frozen 2026-11-08 on `v1.15.0-dev`. Hardening only. Package is 1.15.0. The published image stays 1.14.0. Not tagged. Operator QA is signed 2026-12-06, including screenshots. Milestone v1.15.0 is still to be created by the maintainer. Features, themes, and breaking changes stay in the 2.0 draft.*

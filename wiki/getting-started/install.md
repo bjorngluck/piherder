@@ -107,11 +107,15 @@ Ensure stock compose still publishes Postgres/Redis on **host loopback** (nmap w
 |------|-----|
 | Strong `PIHERDER_MASTER_KEY` + `SECRET_KEY` | Encrypts fleet secrets / signs sessions. Weak `SECRET_KEY` **refuses boot** unless `PIHERDER_ALLOW_INSECURE` (lab) |
 | `PIHERDER_PUBLIC_URL=https://…` (or `COOKIE_SECURE=true`) | Session cookies get the `Secure` flag; **password-reset links** and OIDC redirects use this origin only |
-| Prefer Caddy **8888/8443** — app **:8000** is loopback only | Correct client IP for audit + TLS termination (`PIHERDER_TRUSTED_PROXY_CIDRS`) |
+| Prefer Caddy **8888/8443**. App **:8000** is loopback only | TLS, and the client IP stored on audit. Stock compose trusts a home-network proxy. There is no client-IP setting to fill in |
 | `METRICS_TOKEN=…` if scrapers can reach `/metrics` | Empty token = open metrics on the app port |
 | Leave `ALLOW_OPEN_REGISTRATION=false` | Only first admin self-registers; others via Users |
 | Settings → PiHerder backup → **Full DR** once | Offline archive + keep master key with it (1.2 Full = real `pg_dump`) |
 | After first **Test connection** | SSH host key is **pinned**; reset the pin only after a rebuild |
+
+A default database password, or a Redis URL with no password, keeps PiHerder running and shows **Action needed** on the login page. The notice has no dismiss control. Set a unique database password and `REDIS_PASSWORD` to clear it. This notice ships in **1.15.0**. The published image stays **1.14.0**.
+
+![Action needed on login](../assets/screenshots/login-boot-secrets.png)
 
 Full env catalog: [Environment reference](../operations/env-reference.md).
 

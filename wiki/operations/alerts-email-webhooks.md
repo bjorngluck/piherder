@@ -40,6 +40,10 @@ v1.12 also opens `backup_destination_auth_failed` (critical, a Drive, OneDrive, 
 
 In **v1.15.0**, a host that has not answered for the quiet time opens one `host_unreachable` alert. The default quiet time is 24 hours. Settings → Alerts sets hours or days, and turning the alert off clears open cards. An answer is a backup, a facts check, an image check, or a Docker inventory refresh. The date the host was added is not an answer. Two missed backup slots open one critical `backup_missed_repeat` alert. A repeat of the same condition does not push again. Seeing the host, or a backup success, resolves the matching alert. A container that stays unhealthy opens one warning, `container_unhealthy`. These alerts are not in the **1.14.0** image. `host_unreachable`, `backup_missed_repeat`, and `container_unhealthy` are in the alert catalog. `container_unhealthy` is Inventory. Settings can mute that type on its own. A mute rule stops webhook, email, and push, and the inbox row is still written.
 
+![Host unreachable settings](../assets/screenshots/settings-host-unreachable.png)
+
+![Host unreachable alert](../assets/screenshots/alerts-host-unreachable.png)
+
 Per category you can **mute**, override **severity** (`default` keeps the table above), set **debounce** (minutes before a dismissed flap re-opens), and **re-alert** (hours; `0` = no channel nudge while still open).
 
 **Severity `default`** means each type keeps its catalog / emitter hint (so stack-health fail vs warn, and cert verify partial vs fail, stay distinct).

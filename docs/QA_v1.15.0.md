@@ -6,13 +6,13 @@
 
 **Package:** **`1.15.0`**. About and the footer say **1.15.0** after web is recreated from this tree. No v1.15 tag. Image `1.14.0` / `1.14` / `latest` stays the v1.14.0 image. Pin `1.13.0` stays that release.
 
-**Operator QA:** partial. Signed 2026-12-06: Boot and logging, NameErrors, Locks, CI and migrations, Other correctness, Security, Should, Companions, and the 1.14 regression. Still empty: screenshots.
+**Operator QA:** signed 2026-12-06, including screenshots and the 1.14 regression.
 
 **Release notes:** draft [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md). Do not tag or publish from this file.
 
-**Screenshots:** reserved, not captured. Names are in the [v1.15 pack](../wiki/assets/screenshots/README.md#v115--pack-status). Names and paths in any frame must be examples. About on this tree says **1.15.0**. The frames do not show the footer.
+**Screenshots:** wired in the [v1.15 pack](../wiki/assets/screenshots/README.md#v115--pack-status). Names and paths are examples. About on this tree says **1.15.0**. The frames do not show the footer.
 
-**Pull request:** draft [#101](https://github.com/bjorngluck/piherder/pull/101). The checklist is [PR_v1.15.0.md](PR_v1.15.0.md). It stays a draft until these boxes are signed.
+**Pull request:** draft [#101](https://github.com/bjorngluck/piherder/pull/101). The checklist is [PR_v1.15.0.md](PR_v1.15.0.md). QA is signed. The pull request stays a draft until asked to mark it ready.
 
 **Security re-check (2026-12-06):** no new Python advisory. The open Dependabot alerts on the default branch are the four pyasn1 issues fixed by **0.6.5**. This branch already pins **0.6.5** in `uv.lock` and both requirements lockfiles. GitHub Actions pins match the current major tags. Python, Postgres 16, and Caddy digests moved to the current official indexes. That drops fixable highs in apt, krb5, brotli, and curl. Redis stays on its previous digest. The newer `redis:7-alpine` index adds OpenSSL highs. The refreshed Python, Postgres, and Caddy indexes still include highs with no rebuilt official image yet (PAM, zstd, zlib, OpenSSL, libxml2, busybox). Secret scanning has no open alerts.
 
@@ -215,11 +215,11 @@ Signed 2026-12-06. Plugin **0.5.4** and adapter **0.4.4** stay the published pac
 
 ## Screenshots
 
-Not captured. Reserve the names below. Do not photograph the public demo. Mask names, paths, addresses, and secrets. About on this tree says **1.15.0**. The frames do not show the footer. The v1.14 pack stays. Do not retake it.
+Signed 2026-12-06. Wired in the [v1.15 pack](../wiki/assets/screenshots/README.md#v115--pack-status). Names and paths are examples. About on this tree says **1.15.0**. The frames do not show the footer. The v1.14 pack stays. Do not retake it. Do not photograph the public demo.
 
-- [ ] `login-boot-secrets.png`
-- [ ] `settings-host-unreachable.png`
-- [ ] `alerts-host-unreachable.png`
+- [x] `login-boot-secrets.png`
+- [x] `settings-host-unreachable.png`
+- [x] `alerts-host-unreachable.png`
 
 ## 1.14 regression
 
