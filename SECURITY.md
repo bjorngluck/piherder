@@ -4,8 +4,8 @@
 
 | Version | Support |
 |---------|---------|
-| **v1.15.0** | This release ([RELEASE_v1.15.0.md](docs/RELEASE_v1.15.0.md)). Package **1.15.0**. Image tags `1.15.0` / `1.15` / `latest` publish with the tag. Pin `1.14.0` stays that release |
-| **v1.14.0** | Previous release ([RELEASE_v1.14.0.md](docs/RELEASE_v1.14.0.md)). Tag **v1.14.0**. Package **1.14.0**. Hub `latest` stays this image until **1.15.0** publishes |
+| **v1.15.0** | This release ([RELEASE_v1.15.0.md](docs/RELEASE_v1.15.0.md)). Tag **v1.15.0**. Package **1.15.0**. Image tags `1.15.0` / `1.15` / `latest` are `sha256:078ff16f8fae36add935efb67dfa692a4e72d05542e95cd6d62f741d99a52e2a`. Pin `1.14.0` stays that release |
+| **v1.14.0** | Previous release ([RELEASE_v1.14.0.md](docs/RELEASE_v1.14.0.md)). Tag **v1.14.0**. Package **1.14.0**. Pin `1.14.0` / `1.14` stays `sha256:681ba3384f235d3e354c1320223a65c359c33c2478bd34dc3598723fae029334` |
 | **v1.13.0** | Previous image ([RELEASE_v1.13.0.md](docs/RELEASE_v1.13.0.md)). Tag **v1.13.0**. Pin `1.13.0` stays that release. Pin `1.12.1` stays that patch. Package **1.13.0** |
 | **v1.11.x** | Previous image pin; still valid ([RELEASE_v1.11.0.md](docs/RELEASE_v1.11.0.md) · [PLAN_v1.11.0.md](docs/PLAN_v1.11.0.md)). Tag **v1.11.0**. Pin `1.11.0` / `1.11` |
 | **v1.10.x** | Previous image pin; still valid ([RELEASE_v1.10.0.md](docs/RELEASE_v1.10.0.md) · [PLAN_v1.10.0.md](docs/PLAN_v1.10.0.md)). Tag **v1.10.0**. Pin `1.10.0` / `1.10` |
@@ -22,7 +22,7 @@
 | **`main`** | Development tip; security fixes land here first |
 | **v0.9.x and older** | Best-effort; prefer upgrade to latest production |
 
-Security fixes are applied on the default branch (`main`) and released as patch tags when warranted. This release is **v1.15.0**. Image tags `1.15.0` / `1.15` / `latest` publish with the tag. Pin `1.14.0` stays that release. Hub `latest` is still the 1.14.0 image until that publish.
+Security fixes are applied on the default branch (`main`) and released as patch tags when warranted. This release is **v1.15.0**. Image tags `1.15.0` / `1.15` / `latest` are `sha256:078ff16f8fae36add935efb67dfa692a4e72d05542e95cd6d62f741d99a52e2a`. Pin `1.14.0` stays that release.
 
 ## Reporting a vulnerability
 

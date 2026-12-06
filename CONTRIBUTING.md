@@ -22,7 +22,7 @@ All contributions are offered under the **[MIT License](LICENSE)**. By submittin
 ## Getting Started
 
 - Read the [README](README.md) and [SPEC.md](SPEC.md) for project goals and design principles.
-- This release: **[v1.15.0](docs/RELEASE_v1.15.0.md)**. Package **1.15.0**. Image tags `1.15.0` / `1.15` / `latest` publish with the tag. Pin `1.14.0` stays that release. Plugin **[0.5.4](https://github.com/bjorngluck/piherder-ha/releases/tag/v0.5.4)**. Adapter **[0.4.4](https://github.com/bjorngluck/piherder-mcp/releases/tag/v0.4.4)**. Older notes are listed in [docs/README.md](docs/README.md).
+- This release: **[v1.15.0](docs/RELEASE_v1.15.0.md)**. Package **1.15.0**. Image tags `1.15.0` / `1.15` / `latest` are `sha256:078ff16f8fae36add935efb67dfa692a4e72d05542e95cd6d62f741d99a52e2a`. Pin `1.14.0` stays that release. Plugin **[0.5.4](https://github.com/bjorngluck/piherder-ha/releases/tag/v0.5.4)**. Adapter **[0.4.4](https://github.com/bjorngluck/piherder-mcp/releases/tag/v0.4.4)**. Older notes are listed in [docs/README.md](docs/README.md).
 - Look for issues tagged `good first issue` or `help wanted`.
 
 ## Running tests

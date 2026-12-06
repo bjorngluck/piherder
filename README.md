@@ -33,7 +33,7 @@ Full steps: **[Getting started](https://piherder-docs.hacknow.info/getting-start
 2. `docker compose up -d` pulls `bjorngluck/piherder:latest`.
 3. Register the first admin and add a server.
 
-This release is **1.15.0**. Image tags are `1.15.0`, `1.15`, and `latest`. Pin `1.14.0` stays that release. The Hub manifest is recorded when the image is published.
+This release is **1.15.0**. Image tags are `1.15.0`, `1.15`, and `latest`. Manifest `sha256:078ff16f8fae36add935efb67dfa692a4e72d05542e95cd6d62f741d99a52e2a`. Pin `1.14.0` stays that release.
 
 ## Docs
 

@@ -4,7 +4,7 @@
 
 **Code freeze:** set 2026-11-08. No new product work on this branch.
 
-**Package:** **`1.15.0`**. About and the footer say **1.15.0** after web is recreated from this tree. Image tags `1.15.0`, `1.15`, and `latest` publish with the tag. Pin `1.14.0` stays that release.
+**Package:** **`1.15.0`**. About and the footer say **1.15.0** after web is recreated from this image. Image tags `1.15.0`, `1.15`, and `latest` are `sha256:078ff16f8fae36add935efb67dfa692a4e72d05542e95cd6d62f741d99a52e2a`. Pin `1.14.0` stays that release.
 
 **Operator QA:** signed 2026-12-06, including screenshots and the 1.14 regression.
 

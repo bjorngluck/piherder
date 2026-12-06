@@ -1,30 +1,28 @@
 # PiHerder v1.15.0
 
-**Status:** Ready to ship. Operator QA is signed 2026-12-06, including screenshots.
+**Status:** Released. Operator QA is signed 2026-12-06, including screenshots.
 
 **Date:** 2026-12-06
 
-**Git tag:** not cut. Cut `v1.15.0` after pull request [#101](https://github.com/bjorngluck/piherder/pull/101) merges.
+**Git tag:** `v1.15.0`
 
-**Package:** `1.15.0`. About and the footer say **1.15.0** after web is recreated from this tree.
+**Package:** `1.15.0`. About and the footer say **1.15.0** after web is recreated from this image.
 
-**Image:** tags `1.15.0`, `1.15`, and `latest` publish with the tag. The manifest is recorded then. Pin `1.14.0` stays that release. Pin `1.13.0` stays that release.
+**Image:** [bjorngluck/piherder](https://hub.docker.com/r/bjorngluck/piherder) multi-arch `linux/amd64` and `linux/arm64`. Tags `1.15.0`, `1.15`, and `latest`. Manifest `sha256:078ff16f8fae36add935efb67dfa692a4e72d05542e95cd6d62f741d99a52e2a`. Pin `1.14.0` stays that release. Pin `1.13.0` stays that release.
 
 **Baseline:** `v1.14.0` (2026-11-08)
 
-This is a hardening release. It does not add a feature theme. You will notice a banner when a password is still the default, a new alert when a host goes quiet, and a few checks that used to fail open. Maintainer walks in [QA_v1.15.0](QA_v1.15.0.md) are signed 2026-12-06, including screenshots. The [v1.15 pack](../wiki/assets/screenshots/README.md#v115--pack-status) is wired. Pull request [#101](https://github.com/bjorngluck/piherder/pull/101) is ready for review. The public demo is updated only when asked.
+This is a hardening release. It does not add a feature theme. You will notice a banner when a password is still the default, a new alert when a host goes quiet, and a few checks that used to fail open. Maintainer walks in [QA_v1.15.0](QA_v1.15.0.md) are signed 2026-12-06, including screenshots. The [v1.15 pack](../wiki/assets/screenshots/README.md#v115--pack-status) is wired. Pull request [#101](https://github.com/bjorngluck/piherder/pull/101) is merged. The public demo is updated only when asked.
 
 Home Assistant plugin **[0.5.4](https://github.com/bjorngluck/piherder-ha/releases/tag/v0.5.4)** stays the card. Published adapter **[0.4.4](https://github.com/bjorngluck/piherder-mcp/releases/tag/v0.4.4)** stays the package. Adapter **0.4.5** is [piherder-mcp#10](https://github.com/bjorngluck/piherder-mcp/pull/10) and is not merged, not tagged, and not on PyPI. No new plugin tag and no new adapter tag in this release.
 
 Operator how-to stays on the wiki: [Upgrades](https://piherder-docs.hacknow.info/operations/upgrades/) · [Alerts](https://piherder-docs.hacknow.info/operations/alerts-email-webhooks/) · [Install](https://piherder-docs.hacknow.info/getting-started/install/). Technical record: [PLAN_v1.15.0](PLAN_v1.15.0.md). Prior notes: [RELEASE_v1.14.0](RELEASE_v1.14.0.md).
 
-The issues below stay open until the release close.
-
 ---
 
 ## What's new
 
-Each item links to the GitHub issue. Issues stay open until the release is closed.
+Each item links to the GitHub issue.
 
 ### A weak password shows a banner. PiHerder keeps running
 
@@ -62,7 +60,7 @@ Two missed backup slots open one `backup_missed_repeat` alert. A repeat of the s
 
 [Issue #95](https://github.com/bjorngluck/piherder/issues/95). An empty leak-guard denylist fails closed. A `jobs` token cannot queue audit retention. That action needs `admin`.
 
-[Issue #96](https://github.com/bjorngluck/piherder/issues/96). Base images in this repo are pinned by digest. GitHub Actions are pinned by commit SHA. CI fails when a `uses:` or a `FROM` is not pinned. On 2026-12-06 the Python, Postgres 16, and Caddy digests moved to the current official indexes. That drops fixable highs in apt, krb5, brotli, and curl. Redis stays on its previous digest. The newer `redis:7-alpine` index adds OpenSSL highs. The refreshed indexes still include highs with no rebuilt official image yet. The adapter half is pull request 10 and is not in this draft.
+[Issue #96](https://github.com/bjorngluck/piherder/issues/96). Base images in this repo are pinned by digest. GitHub Actions are pinned by commit SHA. CI fails when a `uses:` or a `FROM` is not pinned. On 2026-12-06 the Python, Postgres 16, and Caddy digests moved to the current official indexes. That drops fixable highs in apt, krb5, brotli, and curl. Redis stays on its previous digest. The newer `redis:7-alpine` index adds OpenSSL highs. The refreshed indexes still include highs with no rebuilt official image yet. The adapter half is [piherder-mcp#10](https://github.com/bjorngluck/piherder-mcp/pull/10) and is not in this release.
 
 ### Pages and jobs that used to fail quietly
 
@@ -112,7 +110,7 @@ Two missed backup slots open one `backup_missed_repeat` alert. A repeat of the s
 
 ## Upgrade
 
-Upgrade from image **1.14.0** after the `v1.15.0` tag is cut. Until that image is published, `latest` is still the 1.14.0 image.
+Upgrade from image **1.14.0**.
 
 Stop **celery-worker** and **celery-worker-nmap** first so they do not write job rows while the indexes change. Recreate **web** and let it apply Alembic `054_job_audit_indexes`. Start **celery-worker** after `/ready` reports migrations ok. Start **celery-worker-nmap** only with `--profile nmap`. About should say **1.15.0**. Do not apply that revision by hand before this image is running. A plain `docker compose up` does not start the nmap worker. It is a second image (`Dockerfile.nmap`), it runs as root on the host network, and it adds `NET_RAW` and `NET_ADMIN`.
 
@@ -126,7 +124,7 @@ Before that recreate:
 - A webhook aimed at a private address needs `PIHERDER_WEBHOOK_ALLOW_CIDRS`.
 - `GET /health` is liveness. `GET /ready` reports database, Redis, and migration failure.
 - Rollback to image `1.14.0` uses the same `PIHERDER_MASTER_KEY`. Stop the workers first. While the 1.15 web container can still see the database, downgrade Alembic to `053_alert_mute` (that drops the two `054` indexes only), then pin the image and start web before the workers. Upgrade-to-head CI is not this rehearsal.
-- The weak-secret banner is a compatibility choice. It is not credential enforcement. Issue [#93](https://github.com/bjorngluck/piherder/issues/93) stays open. A rejected Redis password still fails the host job.
+- The weak-secret banner is a compatibility choice. It is not credential enforcement. The notice shipped in this release. Credential enforcement did not. A rejected Redis password still fails the host job.
 
 Plugin **0.5.4** stays the card. Adapter **0.4.4** stays the package on PyPI. The public demo is updated only when asked.
 
