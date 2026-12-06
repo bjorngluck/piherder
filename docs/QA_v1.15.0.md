@@ -6,7 +6,7 @@
 
 **Package:** **`1.15.0`**. About and the footer say **1.15.0** after web is recreated from this tree. No v1.15 tag. Image `1.14.0` / `1.14` / `latest` stays the v1.14.0 image. Pin `1.13.0` stays that release.
 
-**Operator QA:** not signed. The boxes below are empty.
+**Operator QA:** partial. Signed 2026-12-06: Boot and logging, NameErrors, Locks, and CI and migrations. The other boxes are empty.
 
 **Release notes:** draft [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md). Do not tag or publish from this file.
 
@@ -28,57 +28,57 @@ Must and Should code is on `v1.15.0-dev`, except [#71](https://github.com/bjorng
 
 ## Boot and logging (Must)
 
-Issue [#75](https://github.com/bjorngluck/piherder/issues/75).
+Signed 2026-12-06. Issue [#75](https://github.com/bjorngluck/piherder/issues/75).
 
-- [ ] After web start, scheduler, alert, and auth log lines still emit. Alembic does not turn those loggers off
-- [ ] A failed `alembic upgrade head` stops boot. The process does not log the error and keep serving
+- [x] After web start, scheduler, alert, and auth log lines still emit. Alembic does not turn those loggers off
+- [x] A failed `alembic upgrade head` stops boot. The process does not log the error and keep serving
 
 ## NameErrors (Must)
 
-Issue [#76](https://github.com/bjorngluck/piherder/issues/76).
+Signed 2026-12-06. Issue [#76](https://github.com/bjorngluck/piherder/issues/76).
 
-- [ ] Creating an Nginx Proxy Manager integration saves the row and the page says success. It does not report a save failure after the row is stored
+- [x] Creating an Nginx Proxy Manager integration saves the row and the page says success. It does not report a save failure after the row is stored
 
 Issue [#77](https://github.com/bjorngluck/piherder/issues/77). From pull request #99. The GitHub pull request stays closed.
 
-- [ ] The backups page shows the last backup for a host that has one
-- [ ] A failed audit lookup is logged and the page still renders
+- [x] The backups page shows the last backup for a host that has one
+- [x] A failed audit lookup is logged and the page still renders
 
 ## Locks (Must)
 
-Issue [#78](https://github.com/bjorngluck/piherder/issues/78).
+Signed 2026-12-06. Issue [#78](https://github.com/bjorngluck/piherder/issues/78).
 
-- [ ] Celery, host locks, and `/ready` use the same broker resolver. An unset broker URL is still `redis://localhost:6379/0`. Process-local locks run only with `PIHERDER_SINGLE_PROCESS=1`
-- [ ] When Redis errors on lock acquire, including the first ping, the job does not run on a process-local lock. It retries later. The failure is not cached
-- [ ] Two workers on that broker cannot both hold one host. After the holder releases, the other worker takes the lock. The busy counter and the Redis-error counter both move
-- [ ] That failure reports `lock_unavailable`. The log is a warning and `piherder_lock_acquire_failures_total` increases with `reason` `redis_error`
-- [ ] A rejected Redis password fails the host job once with `Redis authentication failed.` and does not retry. The log has no URL and no password
-- [ ] A held lock increases the same counter with `reason` `busy`
+- [x] Celery, host locks, and `/ready` use the same broker resolver. An unset broker URL is still `redis://localhost:6379/0`. Process-local locks run only with `PIHERDER_SINGLE_PROCESS=1`
+- [x] When Redis errors on lock acquire, including the first ping, the job does not run on a process-local lock. It retries later. The failure is not cached
+- [x] Two workers on that broker cannot both hold one host. After the holder releases, the other worker takes the lock. The busy counter and the Redis-error counter both move
+- [x] That failure reports `lock_unavailable`. The log is a warning and `piherder_lock_acquire_failures_total` increases with `reason` `redis_error`
+- [x] A rejected Redis password fails the host job once with `Redis authentication failed.` and does not retry. The log has no URL and no password
+- [x] A held lock increases the same counter with `reason` `busy`
 
 Issue [#79](https://github.com/bjorngluck/piherder/issues/79).
 
-- [ ] Patch, stack, reboot, and prune take the same per-host lock as a backup
-- [ ] Each of those waits while a backup holds the lock
+- [x] Patch, stack, reboot, and prune take the same per-host lock as a backup
+- [x] Each of those waits while a backup holds the lock
 
 ## CI and migrations (Must)
 
-Issue [#80](https://github.com/bjorngluck/piherder/issues/80).
+Signed 2026-12-06. Issue [#80](https://github.com/bjorngluck/piherder/issues/80).
 
-- [ ] Test CI runs on a push to `v1.15.0-dev`, not only on `main` and pull requests
-- [ ] The Postgres job upgrades to head and downgrades to base. A downgrade error fails that job
-- [ ] The ruff lint gate runs
-- [ ] CI coverage fail-under is **90**
+- [x] Test CI runs on a push to `v1.15.0-dev`, not only on `main` and pull requests
+- [x] The Postgres job upgrades to head and downgrades to base. A downgrade error fails that job
+- [x] The ruff lint gate runs
+- [x] CI coverage fail-under is **90**
 
 Issue [#74](https://github.com/bjorngluck/piherder/issues/74). Do not apply `051` or `052` to a live database for this box.
 
-- [ ] The CI migration job shows `051` drops `docker_prune_schedule` only when that column exists
-- [ ] The same job shows `052` drops `backup_catchup_enabled` and `container_check_catchup_enabled` only when those columns exist
-- [ ] A real drop error is not swallowed
+- [x] The CI migration job shows `051` drops `docker_prune_schedule` only when that column exists
+- [x] The same job shows `052` drops `backup_catchup_enabled` and `container_check_catchup_enabled` only when those columns exist
+- [x] A real drop error is not swallowed
 
 Issue [#81](https://github.com/bjorngluck/piherder/issues/81).
 
-- [ ] The migration adds `job (server_id, status, created_at)` and `auditlog (server_id, action, started_at)`
-- [ ] Upgrade and downgrade of that revision both pass in the CI migration job
+- [x] The migration adds `job (server_id, status, created_at)` and `auditlog (server_id, action, started_at)`
+- [x] Upgrade and downgrade of that revision both pass in the CI migration job
 
 ## Other correctness (Must)
 
