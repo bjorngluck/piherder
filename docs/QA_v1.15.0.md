@@ -6,7 +6,7 @@
 
 **Package:** **`1.15.0`**. About and the footer say **1.15.0** after web is recreated from this tree. No v1.15 tag. Image `1.14.0` / `1.14` / `latest` stays the v1.14.0 image. Pin `1.13.0` stays that release.
 
-**Operator QA:** partial. Signed 2026-12-06: Boot and logging, NameErrors, Locks, CI and migrations, Should, Companions, and the 1.14 regression. Still empty: Other correctness, Security, and screenshots.
+**Operator QA:** partial. Signed 2026-12-06: Boot and logging, NameErrors, Locks, CI and migrations, Other correctness, Security, Should, Companions, and the 1.14 regression. Still empty: screenshots.
 
 **Release notes:** draft [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md). Do not tag or publish from this file.
 
@@ -82,72 +82,72 @@ Issue [#81](https://github.com/bjorngluck/piherder/issues/81).
 
 ## Other correctness (Must)
 
-Issue [#82](https://github.com/bjorngluck/piherder/issues/82).
+Signed 2026-12-06. Issue [#82](https://github.com/bjorngluck/piherder/issues/82).
 
-- [ ] A certificate preset keeps the wizard `category` and the unix `group` as two different fields
+- [x] A certificate preset keeps the wizard `category` and the unix `group` as two different fields
 
 Issue [#83](https://github.com/bjorngluck/piherder/issues/83).
 
-- [ ] The image install uses `requirements.runtime.lock.txt` only. Dev packages are not in the image
+- [x] The image install uses `requirements.runtime.lock.txt` only. Dev packages are not in the image
 
 Issue [#87](https://github.com/bjorngluck/piherder/issues/87).
 
-- [ ] `host_facts` on a host that does not answer waits out the probe window before another queue
-- [ ] A failed facts job names the host
-- [ ] A failed job does not keep a success summary
-- [ ] Pending jobs are not counted as running
+- [x] `host_facts` on a host that does not answer waits out the probe window before another queue
+- [x] A failed facts job names the host
+- [x] A failed job does not keep a success summary
+- [x] Pending jobs are not counted as running
 
 ## Security (Must)
 
-Issue [#84](https://github.com/bjorngluck/piherder/issues/84).
+Signed 2026-12-06. Issue [#84](https://github.com/bjorngluck/piherder/issues/84).
 
-- [ ] A template value passed through `tojson` does not break out of a script tag
+- [x] A template value passed through `tojson` does not break out of a script tag
 
 Issue [#85](https://github.com/bjorngluck/piherder/issues/85).
 
-- [ ] rsync uses the pinned host key, `StrictHostKeyChecking=yes`, and a quoted identity path
-- [ ] A host whose key changed is refused
+- [x] rsync uses the pinned host key, `StrictHostKeyChecking=yes`, and a quoted identity path
+- [x] A host whose key changed is refused
 
 Issue [#92](https://github.com/bjorngluck/piherder/issues/92).
 
-- [ ] The files API and hosted `read_file` refuse names that look like secrets (`.env`, `*.key`, `id_*`, `*.pem`, `secrets`, and similar)
-- [ ] The `read_file` tool text says the tool is sensitive. It does not say the tool is read-only
+- [x] The files API and hosted `read_file` refuse names that look like secrets (`.env`, `*.key`, `id_*`, `*.pem`, `secrets`, and similar)
+- [x] The `read_file` tool text says the tool is sensitive. It does not say the tool is read-only
 
 Issue [#93](https://github.com/bjorngluck/piherder/issues/93). The process stays up. The notice is the banner, not a crash.
 
-- [ ] With the default database password and demo mode off, the login page and every later page show **Action needed**. The notice has no dismiss control. The app still serves
-- [ ] Demo mode hides that database notice
-- [ ] A Redis URL with no password shows the same banner, including in demo mode
-- [ ] A Redis password the server rejects shows the banner. The log line has no URL and no password
-- [ ] A Redis connection error does not add the banner
-- [ ] With `REDIS_PASSWORD` unset, `docker compose up` still starts Redis
-- [ ] The nmap worker uses `DATABASE_URL`. Host `db` is rewritten to `127.0.0.1` unless `PIHERDER_NMAP_DATABASE_URL` is set
-- [ ] pyasn1 is **0.6.5** in `uv.lock` and both requirements lockfiles
+- [x] With the default database password and demo mode off, the login page and every later page show **Action needed**. The notice has no dismiss control. The app still serves
+- [x] Demo mode hides that database notice
+- [x] A Redis URL with no password shows the same banner, including in demo mode
+- [x] A Redis password the server rejects shows the banner. The log line has no URL and no password
+- [x] A Redis connection error does not add the banner
+- [x] With `REDIS_PASSWORD` unset, `docker compose up` still starts Redis
+- [x] The nmap worker uses `DATABASE_URL`. Host `db` is rewritten to `127.0.0.1` unless `PIHERDER_NMAP_DATABASE_URL` is set
+- [x] pyasn1 is **0.6.5** in `uv.lock` and both requirements lockfiles
 
 Issue [#94](https://github.com/bjorngluck/piherder/issues/94).
 
-- [ ] A webhook URL that resolves to a private, loopback, or link-local address is rejected
-- [ ] `PIHERDER_WEBHOOK_ALLOW_CIDRS` can opt one of those addresses in
-- [ ] Stock compose trusts the private ranges, `192.0.2.0/24`, and loopback. An existing `.env` value wins. A public peer cannot spoof forwarded headers. Two clients through Caddy keep separate login rate-limit buckets
-- [ ] `tests/caddy_client_ip_spoof.sh` runs the stock Caddyfile. A client that sends fake `CF-Connecting-IP`, `True-Client-IP`, `X-Real-IP`, and `X-Forwarded-For` is seen upstream as only its real connection address. CI does not run Caddy. The unit suite does not replace this walk
-- [ ] A custom Caddyfile with the old `@from_cf` block is flagged by the upgrade notes
-- [ ] If `192.0.2.0/24` is already a Docker network, the install documents `PIHERDER_COMPOSE_SUBNET`, `PIHERDER_CADDY_IP`, and the matching trusted-proxy `/32`
-- [ ] `celery-worker-nmap` stays off unless `--profile nmap` is set. The notes name the extra image build, root, host network, `NET_RAW`, and `NET_ADMIN`
+- [x] A webhook URL that resolves to a private, loopback, or link-local address is rejected
+- [x] `PIHERDER_WEBHOOK_ALLOW_CIDRS` can opt one of those addresses in
+- [x] Stock compose trusts the private ranges, `192.0.2.0/24`, and loopback. An existing `.env` value wins. A public peer cannot spoof forwarded headers. Two clients through Caddy keep separate login rate-limit buckets
+- [x] `tests/caddy_client_ip_spoof.sh` runs the stock Caddyfile. A client that sends fake `CF-Connecting-IP`, `True-Client-IP`, `X-Real-IP`, and `X-Forwarded-For` is seen upstream as only its real connection address. CI does not run Caddy. The unit suite does not replace this walk
+- [x] A custom Caddyfile with the old `@from_cf` block is flagged by the upgrade notes
+- [x] If `192.0.2.0/24` is already a Docker network, the install documents `PIHERDER_COMPOSE_SUBNET`, `PIHERDER_CADDY_IP`, and the matching trusted-proxy `/32`
+- [x] `celery-worker-nmap` stays off unless `--profile nmap` is set. The notes name the extra image build, root, host network, `NET_RAW`, and `NET_ADMIN`
 
 Issue [#95](https://github.com/bjorngluck/piherder/issues/95).
 
-- [ ] An empty leak-guard denylist fails closed
-- [ ] A `jobs` token cannot queue audit retention. That action needs `admin` and returns 403 for `jobs`
+- [x] An empty leak-guard denylist fails closed
+- [x] A `jobs` token cannot queue audit retention. That action needs `admin` and returns 403 for `jobs`
 
 Issue [#96](https://github.com/bjorngluck/piherder/issues/96). The herder half is on this branch. The adapter half is [piherder-mcp#10](https://github.com/bjorngluck/piherder-mcp/pull/10), not merged and not tagged. The 2026-12-06 digest refresh is recorded above. This walk still checks that every base image and every Action is pinned, and that CI rejects a tag without a digest or SHA.
 
-- [ ] Base images in this repo are pinned by digest. GitHub Actions are pinned by commit SHA. CI fails when a `uses:` or a `FROM` is not pinned
-- [ ] The rsync identity path is quoted, including a path that contains spaces
-- [ ] Adapter pull request 10 sends the caller's `confirm` and installs CI from `uv.lock`. Package **0.4.5** is not published. Volume prune is not added
+- [x] Base images in this repo are pinned by digest. GitHub Actions are pinned by commit SHA. CI fails when a `uses:` or a `FROM` is not pinned
+- [x] The rsync identity path is quoted, including a path that contains spaces
+- [x] Adapter pull request 10 sends the caller's `confirm` and installs CI from `uv.lock`. Package **0.4.5** is not published. Volume prune is not added
 
 Issue [#97](https://github.com/bjorngluck/piherder/issues/97).
 
-- [ ] Templates set the CSP nonce on the script tags they write. Rendered HTML is not scanned for script tags
+- [x] Templates set the CSP nonce on the script tags they write. Rendered HTML is not scanned for script tags
 
 ## Should
 

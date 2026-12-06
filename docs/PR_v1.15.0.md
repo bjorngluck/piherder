@@ -2,11 +2,11 @@
 
 **Title:** `v1.15.0: keep the app up, alert on a quiet host, and harden boot`
 
-**Base:** `main` · **Head:** `v1.15.0-dev` · [QA_v1.15.0.md](QA_v1.15.0.md): Boot and logging, NameErrors, Locks, CI and migrations, Should, Companions, and the 1.14 regression are signed 2026-12-06. Still empty: Other correctness, Security, and screenshots.
+**Base:** `main` · **Head:** `v1.15.0-dev` · [QA_v1.15.0.md](QA_v1.15.0.md): every walk except screenshots is signed 2026-12-06. Screenshots are still empty.
 
 **State:** Draft [#101](https://github.com/bjorngluck/piherder/pull/101). Code freeze is set 2026-11-08. Notes are [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md) (draft). Package **1.15.0**. The published image stays **1.14.0**. Not tagged.
 
-Should, Companions, and the 1.14 regression are signed too. Other correctness, Security, and screenshots are empty, so this stays a draft. Merge, the `v1.15.0` tag, the GitHub Release, and the Hub push are a separate ask.
+Other correctness and Security are signed too. Screenshots are still empty, so this stays a draft. Merge, the `v1.15.0` tag, the GitHub Release, and the Hub push are a separate ask.
 
 Design: [PLAN_v1.15.0.md](PLAN_v1.15.0.md). Maintainer ticks: [QA_v1.15.0.md](QA_v1.15.0.md). Notes: [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md). Screenshot list: [v1.15 pack](../wiki/assets/screenshots/README.md#v115--pack-status). Reserved, not captured.
 
