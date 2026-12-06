@@ -72,7 +72,7 @@ Also see the repo [`certs/README.md`](https://github.com/bjorngluck/piherder/blo
 You may terminate TLS at Nginx Proxy Manager (or similar) and reverse-proxy to `web:8000` or to Caddy. Keep:
 
 - A stable public origin in `PIHERDER_PUBLIC_URL`  
-- Correct `X-Forwarded-For` / client IP for [API token IP allowlists](../operations/api-tokens.md) **and** Audit trail source IP (PiHerder honours CF / XFF / X-Real-IP **only** when the TCP peer is in `PIHERDER_TRUSTED_PROXY_CIDRS`)  
+- Correct `X-Forwarded-For` / client IP for [API token IP allowlists](../operations/api-tokens.md) and the audit trail. PiHerder honours those headers only when the TCP peer is a trusted proxy. With `PIHERDER_TRUSTED_PROXY_CIDRS` unset, that is a home-network, link-local, or loopback address. A public peer is not trusted. Set the variable only to replace that list  
 
 Bundled Caddy overwrites those headers with the true client — prefer it as the edge for accurate audit IPs.
 

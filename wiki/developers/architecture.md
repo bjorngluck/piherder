@@ -9,7 +9,7 @@ flowchart TB
         FastAPI --> DB[(PostgreSQL)]
         FastAPI --> Scheduler["APScheduler"]
         FastAPI --> Celery["Celery worker(s)"]
-        FastAPI --> CeleryNmap["celery-worker-nmap (profile nmap)"]
+        FastAPI --> CeleryNmap["celery-worker-nmap"]
     end
 
     Scheduler -->|backup cron| Celery
@@ -31,12 +31,12 @@ flowchart TB
 
 | Work | Runs on | Concurrency rule |
 |------|---------|------------------|
-| Backups | Celery | Parallel across hosts; one backup per host (Redis mutex) |
+| Backups | Celery | Parallel across hosts; one backup per host (Redis mutex). A Redis error fails closed and does not fall back to a process-local lock. Process-local locks are tests and `PIHERDER_SINGLE_PROCESS=1` |
 | Backup copy (`backup_replicate`) | Celery default queue | Google Drive, OneDrive, or a LAN share. **Backup copy** is the herder-folder hop. **Direct copy** is **Copy now** or the schedule for a host that sends files straight out. A folder row left running does not hold that direct hop. A second folder copy still waits on the folder row. **Backup now** on the host stays job type `backup`. A self-backup archive is **Self-backup copy** and does not take the slot. Up to 7 days. Acked on receive. Not the per-host backup lock. Web only enqueues |
 | Move (`service_migrate`), fail-path undo (`service_migrate_undo`), and dest-up recover (`service_migrate_dest_recover`) | Celery | Dual-host backup mutex; recycle web is safe; recycle worker fails a running Move, undo, or recover. Undo only after cutover / rebind / validate failed. Dest-up recover is only a worker death during `dest_up`: inspect, `compose stop` dest, start source, no DNS change |
 | OS/container patch, update checks, stack jobs, template jobs, `host_reboot` | Celery default queue (`exclusive_job`) | One active job of that type per host. Stack writes share one lane. Reboot is also refused while OS patch, container patch, or backup is active. No backup mutex. Host-down stays pending. Worker recycle fails a running job |
 | Bulk fleet actions | Web → same enqueue paths | Feature-flag skip + exclusive rules |
-| LAN nmap scans / vuln pack update | **celery-worker-nmap** (`-Q nmap`, concurrency 1) | Opt-in profile; host network; `PIHERDER_NMAP_WORKER=1` only here |
+| LAN nmap scans / vuln pack update | **celery-worker-nmap** (`-Q nmap`, concurrency 1) | Opt-in profile `nmap`. A second image, root on the host network, with `NET_RAW` and `NET_ADMIN`. `PIHERDER_NMAP_WORKER=1` only here |
 | Stale Jobs/Audit/nmap-run purge | Celery (default queue) | Opt-in Settings schedule |
 | `host_facts` | Celery default queue (`exclusive_job`) | One active snapshot per host, about every 15 minutes. SSH down stays pending. A web recycle does not fail it. Each run writes a Jobs row and an Audit row. The default Jobs and Audit lists leave a successful snapshot out. A failed snapshot stays visible |
 | `retention`, `herder_backup` | Celery default queue (`housekeeping_job`) | No host exclusive slot. One self-backup at a time. A web recycle does not fail them. Worker cap is 2 hours |
@@ -56,7 +56,9 @@ flowchart TB
 | Service migrate pipeline | `app/services/service_migrate/` · Celery `app.tasks.service_migrate` · undo `undo.py` + `app.tasks.service_migrate_undo` · dest-up recover `dest_up_recover.py` + `app.tasks.service_migrate_dest_recover` |
 | CSP | `app/security/headers.py` — per-request script nonce; `script-src-attr 'none'` (Slice 2); demo Report-Only unless `PIHERDER_CSP_ENFORCE` |
 | Docker unused cleanup HTML | `app/services/docker_unused_html.py` |
-| Per-server backup lock | `app/services/server_job_lock.py` |
+| Per-server backup lock | `app/services/server_job_lock.py`. Same broker URL as Celery and `/ready`. A Redis error, including a failed first ping, is `lock_unavailable` and is not cached. A rejected password fails the host job once. The log line has no URL and no password |
+| Readiness | `GET /health` is process liveness. `GET /ready` in `app/main.py` checks the database, every configured Redis URL, and the migration head. It returns 503 when one check is not ok. The body does not include a URL |
+| Boot secrets | `app/security/boot_secrets.py`. **Action needed** when the database password is still the default, a Redis URL has no password, or Redis rejects the password. No dismiss. Demo mode hides only the default database password notice. A connection error does not add the banner |
 | Scheduler | `app/services/scheduler.py`. About reads the latest matching job and the next fire from `app/services/scheduler_visibility.py` and opens them in a modal grouped by type. A restart does not clear the last run |
 | Backup | `app/services/backup.py` (+ progress, profiles) |
 | Drive copy | `app/services/backup_replicate.py` · `app/routers/backup_copies.py` · `app/tasks.py` `replicate_backup` · Alembic **047** · Settings → PiHerder backup. Google web OAuth client, refresh token in Fernet. Not in the 1.7.0 image |
@@ -85,7 +87,7 @@ flowchart TB
 | Metrics | `app/services/metrics.py` |
 | Bulk server actions | `app/routers/servers.py` (`POST /servers/bulk`) |
 | Server SSH / patch sub-routers | `server_ssh.py`, `server_patch.py`, `server_common.py` (mounted under `/servers`) |
-| Trusted client IP | `app/services/request_ip.py` — honour XFF/CF only from `PIHERDER_TRUSTED_PROXY_CIDRS` |
+| Trusted client IP | `app/services/request_ip.py`. With `PIHERDER_TRUSTED_PROXY_CIDRS` unset, a home-network, link-local, TEST-NET-1, or loopback peer is trusted. A set value replaces that list. A public peer cannot supply forwarded headers. Stock Caddy drops client-supplied IP headers and sets them from the TCP peer |
 | SSH host-key pin (TOFU) | `app/services/ssh.py` (`HostKeyPinPolicy`) · columns `ssh_hostkey_*` · reset in `server_ssh.py` |
 | Weak `SECRET_KEY` | `app/main.py` — refuse boot unless `PIHERDER_ALLOW_INSECURE` / `DEMO_MODE` |
 | Docker UI | `server_docker.py` + `server_docker_compose.py` (thin; editor load in `compose_editor`) |

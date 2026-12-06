@@ -476,9 +476,15 @@ Configurable per-server fields that map 1:1: `backup_paths`, `docker_base_dir`, 
 
 ---
 
-## Current release (`v1.14.0`)
+## Current release (`v1.15.0`)
 
-Package **1.14.0**. About and the footer say **1.14.0**. Image tags are `1.14.0` / `1.14` / `latest`. Pin `1.13.0` stays that release. Tag **v1.14.0**. Notes: [docs/RELEASE_v1.14.0.md](docs/RELEASE_v1.14.0.md).
+Package is **1.15.0**. About and the footer say **1.15.0** after web is recreated from this tree. Image tags are `1.15.0` / `1.15` / `latest` and publish with the tag. Pin `1.14.0` stays that release. Notes: [docs/RELEASE_v1.15.0.md](docs/RELEASE_v1.15.0.md). Plan: [docs/PLAN_v1.15.0.md](docs/PLAN_v1.15.0.md). Walks: [docs/QA_v1.15.0.md](docs/QA_v1.15.0.md), signed 2026-12-06. Pull request [#101](https://github.com/bjorngluck/piherder/pull/101) is ready for review.
+
+Hardening only. A weak database password or a Redis password gap keeps the process up and shows a notice on every page, including login. A host alerts as unreachable only after it has gone quiet for the Settings wait. The date the host was added is not an answer. `GET /ready` checks the database, Redis, and migration head. CI coverage fail-under is **90**. Issue [#71](https://github.com/bjorngluck/piherder/issues/71) is design only. Issues stay open until the release close.
+
+## Previous release (`v1.14.0`)
+
+Tag **v1.14.0**. Package **1.14.0**. Hub `latest` stays this image until **1.15.0** publishes. Pin `1.13.0` stays that release. Notes: [docs/RELEASE_v1.14.0.md](docs/RELEASE_v1.14.0.md).
 
 ## Previous release (`v1.13.0`)
 

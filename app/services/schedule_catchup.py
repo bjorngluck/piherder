@@ -51,6 +51,12 @@ def note_catchup(kind: str, result: str) -> None:
     if kind not in _COUNTS or result not in _RESULTS:
         return
     _COUNTS[kind][result] += 1
+    try:
+        from .worker_metrics import CATCHUP
+
+        CATCHUP.labels(kind=kind, result=result).inc()
+    except Exception:
+        pass
 
 
 def catchup_counter_lines() -> list[str]:
@@ -143,11 +149,20 @@ def miss_reason(
 _LOOKBACK = timedelta(days=35)
 
 
-def _slot_catchups(session: Session, server_id: int, kind: str, key: str, slot: datetime) -> list:
+def _naive_utc(moment: datetime) -> datetime:
+    """UTC clock with no tzinfo, matching stored job and audit timestamps."""
+    if moment.tzinfo is None:
+        return moment
+    return moment.astimezone(timezone.utc).replace(tzinfo=None)
+
+
+def _slot_catchups(
+    session: Session, server_id: int, kind: str, key: str, slot: datetime, now: datetime
+) -> list:
     """Catch-up rows for this slot, limited to jobs created in the last 35 days."""
     del slot
     job_type = _JOB_TYPE[kind]
-    cutoff = datetime.utcnow() - _LOOKBACK
+    cutoff = _naive_utc(now) - _LOOKBACK
     rows = list(
         session.exec(
             select(Job).where(
@@ -211,11 +226,11 @@ def _enqueue(session: Session, server: Server, kind: str, extra: dict):
     raise ValueError(kind)
 
 
-def _audited_slot(session: Session, server_id: int, key: str) -> bool:
+def _audited_slot(session: Session, server_id: int, key: str, now: datetime) -> bool:
     """True when this slot already has a catch-up audit row inside the lookback."""
     from ..models import AuditLog
 
-    cutoff = datetime.utcnow() - _LOOKBACK
+    cutoff = _naive_utc(now) - _LOOKBACK
     rows = list(
         session.exec(
             select(AuditLog).where(
@@ -231,9 +246,9 @@ def _audited_slot(session: Session, server_id: int, key: str) -> bool:
     return False
 
 
-def _note_busy_once(session: Session, server_id: int, kind: str, key: str) -> None:
+def _note_busy_once(session: Session, server_id: int, kind: str, key: str, now: datetime) -> None:
     """One skipped audit row per slot when the host already has an exclusive job."""
-    if _audited_slot(session, server_id, key):
+    if _audited_slot(session, server_id, key, now):
         return
     note_catchup(kind, "skipped")
     _audit(session, server_id, kind, "skipped", "overlap", key)
@@ -260,7 +275,7 @@ def catch_up_one(
         note_catchup(kind, "skipped")
         _audit(session, server_id, kind, "skipped", reason, key)
         return "skipped"
-    prior = _slot_catchups(session, server_id, kind, key, slot)
+    prior = _slot_catchups(session, server_id, kind, key, slot, now)
     if _silent_prior(prior):
         return "skipped"
     if prior:
@@ -271,16 +286,21 @@ def catch_up_one(
 
     active = jobs_mod._active_job_of_type(session, server_id, _JOB_TYPE[kind])
     if active is not None:
-        _note_busy_once(session, server_id, kind, key)
+        _note_busy_once(session, server_id, kind, key, now)
         return "skipped"
     try:
         job = _enqueue(session, server, kind, _catchup_fields(kind, key, reason))
     except jobs_mod.JobAlreadyActive:
         logger.info("[SCHEDULE] Catch-up skipped, job already active kind=%s server=%s", kind, server_id)
-        _note_busy_once(session, server_id, kind, key)
+        _note_busy_once(session, server_id, kind, key, now)
         return "skipped"
-    except Exception:
-        logger.exception("[SCHEDULE] Catch-up enqueue failed kind=%s server=%s", kind, server_id)
+    except Exception as exc:
+        logger.error(
+            "[SCHEDULE] Catch-up enqueue failed kind=%s server=%s: %s",
+            kind,
+            server_id,
+            type(exc).__name__,
+        )
         note_catchup(kind, "failed")
         _audit(session, server_id, kind, "failed", reason, key)
         return "failed"
@@ -290,7 +310,7 @@ def catch_up_one(
         return "failed"
     bound = session.get(Job, job.id) or job
     if _details(bound).get("catchup_slot") != key:
-        _note_busy_once(session, server_id, kind, key)
+        _note_busy_once(session, server_id, kind, key, now)
         return "skipped"
     note_catchup(kind, "queued")
     _audit(session, server_id, kind, "queued", reason, key)
