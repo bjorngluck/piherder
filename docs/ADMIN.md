@@ -609,9 +609,9 @@ Mount path full resolve + `du` run on **container expand** (detail row open):
 | **Auth chrome** | Unauthenticated `/` redirects to login; version string only when signed in |
 | **Roles** | Viewer cannot mutate fleet; Docker **build** stream is operator+ — [wiki roles](../wiki/account-security/roles.md) |
 | **Self-backup** | Schedule + offline copy of archives before upgrades |
-| **Image pin** | Hub **`1.14.0`** / `1.14` / `latest` (Pin `1.13.0` stays that release. Pin `1.12.1` stays that patch. Pin `1.12.0` stays that patch. Pin `1.11.1` / `1.11` is the previous minor image) |
+| **Image pin** | Hub **`1.15.0`** / `1.15` / `latest` (Pin `1.14.0` stays that release. Pin `1.13.0` stays that release. Pin `1.12.1` stays that patch.) |
 
-Published release: [RELEASE_v1.14.0.md](RELEASE_v1.14.0.md). Tag **v1.14.0**. Image `1.14.0` / `1.14` / `latest`. Pin `1.13.0` stays that release. Frozen train: [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md). Package **1.15.0**. Not tagged. Adapter **[0.4.4](https://github.com/bjorngluck/piherder-mcp/releases/tag/v0.4.4)** is the current package. Plugin **[0.5.4](https://github.com/bjorngluck/piherder-ha/releases/tag/v0.5.4)** is the current card. Older notes are listed in [docs/README.md](README.md). Security model: [SECURITY.md](../SECURITY.md).
+Published release: [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md). Tag **v1.15.0**. Image `1.15.0` / `1.15` / `latest`. Pin `1.14.0` stays that release. Open train: [PLAN_v1.16.0.md](PLAN_v1.16.0.md) on `v1.16.0-dev`. Package stays **1.15.0**. Not tagged. Published adapter **[0.4.4](https://github.com/bjorngluck/piherder-mcp/releases/tag/v0.4.4)**. The unreleased **0.4.5** line lists `prune_volumes` and is not tagged. Plugin **[0.5.4](https://github.com/bjorngluck/piherder-ha/releases/tag/v0.5.4)** is the current card. Older notes are listed in [docs/README.md](README.md). Security model: [SECURITY.md](../SECURITY.md).
 
 ### Environment variables
 

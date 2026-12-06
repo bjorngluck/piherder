@@ -47,6 +47,8 @@ After create or rotate, copy the secret **and** the one-time **hosted MCP** bloc
 | `feature:os` | OS patch / OS update-check jobs (apt **or** HAOS `ha` CLI when `os_type=haos`) |
 | `feature:docker` | Container patch, container update-check, compose stack check/deploy/stop/start/restart, and template deploy/redeploy jobs |
 
+A token cannot be wider than the person who owns it. The owner is the admin role. `owner` is another name for that role. An operator can hold `read`, `jobs`, `edit`, `files`, `destructive`, and `feature:*`. A viewer stays on `read`. `admin` and `approval_skip` stay with the owner. Demotion applies on the next call. A disabled owner makes the token fail. Deleting the owner revokes it. A token saved with no owner keeps the scopes that were stored.
+
 <figure class="ph-figure" markdown>
   ![Create token with admin unticked](../assets/screenshots/settings-api-admin.png)
   <figcaption>The admin scope is visible and not ticked. The allowlist uses documentation addresses.</figcaption>

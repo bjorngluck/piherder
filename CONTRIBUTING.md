@@ -13,7 +13,7 @@ Thanks for your interest in PiHerder! The project is maintained by **Bjorn Gluck
 
 **Only the maintainer merges to `main`** and cuts releases. Opening a PR is a proposal.
 
-Work that is not a pull request goes on the current `v*-dev` branch, never on `main`. [docs/PLAN_v1.15.0.md](docs/PLAN_v1.15.0.md) is frozen. [docs/PLAN_v2.0.0.md](docs/PLAN_v2.0.0.md) holds features, themes, and breaking changes. Older trains are `docs/PLAN_v*.md`.
+Work that is not a pull request goes on the current `v*-dev` branch, never on `main`. [docs/PLAN_v1.16.0.md](docs/PLAN_v1.16.0.md) is the open train. [docs/PLAN_v1.15.0.md](docs/PLAN_v1.15.0.md) shipped. [docs/PLAN_v2.0.0.md](docs/PLAN_v2.0.0.md) is a draft. Older trains are `docs/PLAN_v*.md`.
 
 ## License
 

@@ -445,7 +445,7 @@ flowchart TB
 | 2FA | TOTP secret Fernet-encrypted; hashed backup codes; optional trusted device cookie; optional global force-2FA |
 | Sessions | JWT (HS256) cookie via PyJWT + cryptography |
 | Transport | HTTPS via Caddy + volume-mounted PEMs (or `Caddyfile.dev` self-signed for local) |
-| Hosted MCP volume prune | Hosted MCP prune_volumes dry-run needs edit. confirm true also needs destructive. edit does not include that scope. Agents should dry_run first and get a human OK. Use a token without destructive, or without the docker feature, if you don't want a delete. |
+| Hosted MCP volume prune | Hosted MCP prune_volumes dry-run needs edit. confirm true also needs destructive and approval_skip. edit does not include those scopes. Without approval_skip, propose_volume_prune creates a job a person approves. Agents should dry_run first and get a human OK. Use a token without destructive, or without the docker feature, if you don't want a delete. |
 
 **SSH onboarding helpers:** `app/services/ssh_onboarding.py` (deploy / rotate / least-priv). Least-priv automation targets **Debian / Pi OS / Ubuntu** only; HAOS gets copy-paste guidance.
 
@@ -479,6 +479,8 @@ Configurable per-server fields that map 1:1: `backup_paths`, `docker_base_dir`, 
 ## Current release (`v1.15.0`)
 
 Package is **1.15.0**. About and the footer say **1.15.0** after web is recreated from this image. Image tags `1.15.0` / `1.15` / `latest` are `sha256:078ff16f8fae36add935efb67dfa692a4e72d05542e95cd6d62f741d99a52e2a`. Pin `1.14.0` stays that release. Notes: [docs/RELEASE_v1.15.0.md](docs/RELEASE_v1.15.0.md). Plan: [docs/PLAN_v1.15.0.md](docs/PLAN_v1.15.0.md). Walks: [docs/QA_v1.15.0.md](docs/QA_v1.15.0.md), signed 2026-12-06. Pull request [#101](https://github.com/bjorngluck/piherder/pull/101) is merged. Tag **v1.15.0**.
+
+Open train is `v1.16.0-dev`. Package stays **1.15.0**. Plan: [docs/PLAN_v1.16.0.md](docs/PLAN_v1.16.0.md). Not tagged. No pull request. Published adapter stays **0.4.4**. The unreleased adapter **0.4.5** line lists `prune_volumes` and is not tagged.
 
 Hardening only. A weak database password or a Redis password gap keeps the process up and shows a notice on every page, including login. A host alerts as unreachable only after it has gone quiet for the Settings wait. The date the host was added is not an answer. `GET /ready` checks the database, Redis, and migration head. CI coverage fail-under is **90**. Issue [#71](https://github.com/bjorngluck/piherder/issues/71) is design only. Issues stay open until the release close.
 

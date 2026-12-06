@@ -191,6 +191,18 @@ Before you upgrade:
 - [ ] From a 1.14 database at revision `053`, stop the workers, recreate web, and let web apply `054`. Keep `PIHERDER_MASTER_KEY`. Start workers after `/ready` reports migrations ok. To return to image `1.14.0`, stop the workers, downgrade to `053_alert_mute` while the 1.15 web image can still see the database, then pin the image and start web before the workers. The downgrade drops the two indexes. Data and settings stay. Time this on a copy. Upgrade-to-head CI is not this rehearsal.
 - [ ] LAN discovery stays off until `docker compose --profile nmap up -d`. The nmap worker is a second image build, root on the host network, with `NET_RAW` and `NET_ADMIN`.
 
+## Open train (v1.16.0-dev)
+
+Not a tag. Package stays **1.15.0**. About stays **1.15.0**. Do not point a fleet or the public demo at this branch. Plan: [PLAN_v1.16.0.md](https://github.com/bjorngluck/piherder/blob/v1.16.0-dev/docs/PLAN_v1.16.0.md).
+
+- Unused-volume delete needs `destructive` and `approval_skip`. Without `approval_skip`, the caller gets a job id and a person approves it on the Jobs page. The old synchronous call still works.
+- Volume prune, build-cache prune, Move, and LAN Discovery `confirm` send a deprecation warning. There is no removal date. `/api/v2` is not built.
+- `PIHERDER_SCHEDULER_EXTERNAL` stays off. Set it and start profile `scheduler` only when web should stop running the schedule. Hosted `/mcp` stays in web.
+- Catalog can show a read-only SiteWatcher public status page.
+- A token cannot be wider than the person who owns it.
+- Command audit masks more pasted secrets. A transcript is still not secret-free.
+- Published adapter stays **0.4.4**. The unreleased **0.4.5** line lists `prune_volumes` and sends the caller's `confirm`. It is not tagged.
+
 ## Breaking notes
 
 Read the release doc for the version you jump to (migrations, new env keys, behaviour changes).
