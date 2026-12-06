@@ -4,9 +4,9 @@
 
 **Base:** `main` · **Head:** `v1.15.0-dev` · [QA_v1.15.0.md](QA_v1.15.0.md): signed 2026-12-06, including screenshots and the 1.14 regression.
 
-**State:** Ready for review [#101](https://github.com/bjorngluck/piherder/pull/101). Code freeze is set 2026-11-08. Notes are [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md). Package **1.15.0**. Image tags `1.15.0`, `1.15`, and `latest` publish with the tag. Pin `1.14.0` stays that release.
+**State:** Merged [#101](https://github.com/bjorngluck/piherder/pull/101). Tag **v1.15.0**. Code freeze was set 2026-11-08. Notes are [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md). Package **1.15.0**. Image tags `1.15.0`, `1.15`, and `latest` are `sha256:078ff16f8fae36add935efb67dfa692a4e72d05542e95cd6d62f741d99a52e2a`. Pin `1.14.0` stays that release.
 
-QA is signed. Merge, the `v1.15.0` tag, the GitHub Release, and the Hub push are a separate ask.
+QA is signed. The pull request is merged. The tag, the GitHub Release, and the Hub image are published. The public demo is updated only when asked.
 
 Design: [PLAN_v1.15.0.md](PLAN_v1.15.0.md). Maintainer ticks: [QA_v1.15.0.md](QA_v1.15.0.md). Notes: [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md). Screenshot list: [v1.15 pack](../wiki/assets/screenshots/README.md#v115--pack-status). Wired 2026-12-06.
 
@@ -25,7 +25,7 @@ Alembic `054_job_audit_indexes` is in the tree. Do not apply it while the **1.14
 - [x] QA boxes signed in [QA_v1.15.0.md](QA_v1.15.0.md)
 - [x] Screenshots captured and wired. Frames do not show the footer
 - [x] End-user notes (`RELEASE_v1.15.0.md`) leave draft status
-- [x] Version pull request opened from this file. Ready for review
-- [ ] Merge to `main`
-- [ ] Tag `v1.15.0` and publish the image (`1.15.0`, `1.15`, `latest`). Pin `1.14.0` stays that release
+- [x] Version pull request opened from this file. Merged
+- [x] Merge to `main`
+- [x] Tag `v1.15.0` and publish the image (`1.15.0`, `1.15`, `latest`). Manifest `sha256:078ff16f8fae36add935efb67dfa692a4e72d05542e95cd6d62f741d99a52e2a`. Pin `1.14.0` stays that release
 - [ ] Public demo, only when asked

@@ -35,7 +35,7 @@ Star the project, or bring a question, an idea, or a setup.
 | | |
 |---|---|
 | **Published release** | **[v1.15.0](https://github.com/bjorngluck/piherder/blob/main/docs/RELEASE_v1.15.0.md)**. Plugin **[0.5.4](https://github.com/bjorngluck/piherder-ha/releases/tag/v0.5.4)**. Adapter **[0.4.4](https://github.com/bjorngluck/piherder-mcp/releases/tag/v0.4.4)** |
-| **Image** | `bjorngluck/piherder:1.15.0` · `1.15` · `latest` (multi-arch amd64 + arm64). The manifest is recorded when the image is published. Pin `1.14.0` stays that release. Older pins stay on their tags |
+| **Image** | `bjorngluck/piherder:1.15.0` · `1.15` · `latest` (multi-arch amd64 + arm64). Manifest `sha256:078ff16f8fae36add935efb67dfa692a4e72d05542e95cd6d62f741d99a52e2a`. Pin `1.14.0` stays that release. Older pins stay on their tags |
 | **Release notes** | [v1.15.0](https://github.com/bjorngluck/piherder/blob/main/docs/RELEASE_v1.15.0.md) · [v1.14.0](https://github.com/bjorngluck/piherder/blob/v1.14.0/docs/RELEASE_v1.14.0.md) · [older notes](https://github.com/bjorngluck/piherder/releases) |
 | **Known issues** | Samsung Keyboard on the mobile console ([KI-console-samsung-keyboard](day-to-day/web-ssh-console.md#ki-console-samsung-keyboard)). Console mobile Tab residual IME ([KI-console-mobile-soft-tab](day-to-day/web-ssh-console.md#known-issues)). Command audit redaction is heuristic ([web SSH](day-to-day/web-ssh-console.md#command-audit-v13)). Busy-source rsync vanish retries: [troubleshooting](troubleshooting/backups.md#vanished-files-busy-sources). |
 | **Source** | [github.com/bjorngluck/piherder](https://github.com/bjorngluck/piherder) |

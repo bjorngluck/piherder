@@ -14,7 +14,7 @@ Anything committed here is public. Use generic names in code, tests, docs, and c
 
 ## Current train
 
-`v1.15.0-dev` is ready to ship. Package is `1.15.0`. Notes are `docs/RELEASE_v1.15.0.md`. Operator QA is signed 2026-12-06, including screenshots. Pull request [#101](https://github.com/bjorngluck/piherder/pull/101) is ready for review. The tag, the GitHub Release, and the Hub push wait until asked. Image tags when published are `1.15.0`, `1.15`, and `latest`. Pin `1.14.0` stays that release. Hub `latest` is still the 1.14.0 image until that publish. Manifest of 1.14.0 is `sha256:681ba3384f235d3e354c1320223a65c359c33c2478bd34dc3598723fae029334`. Adapter **0.4.4** does not list volume prune. Host tool bootstrap is `POST /servers/{id}/host-deps/bootstrap` and is not on `/api/v1` or `/mcp`.
+`v1.15.0` is released. Package is `1.15.0`. Notes are `docs/RELEASE_v1.15.0.md`. Tag **v1.15.0**. Pull request [#101](https://github.com/bjorngluck/piherder/pull/101) is merged. Image tags `1.15.0`, `1.15`, and `latest` are `sha256:078ff16f8fae36add935efb67dfa692a4e72d05542e95cd6d62f741d99a52e2a`. Pin `1.14.0` stays that release (`sha256:681ba3384f235d3e354c1320223a65c359c33c2478bd34dc3598723fae029334`). Adapter **0.4.4** does not list volume prune. Host tool bootstrap is `POST /servers/{id}/host-deps/bootstrap` and is not on `/api/v1` or `/mcp`. Issue [#71](https://github.com/bjorngluck/piherder/issues/71) stays open. Issue [#96](https://github.com/bjorngluck/piherder/issues/96) stays open for the adapter half.
 
 ## Opening a version train
 
