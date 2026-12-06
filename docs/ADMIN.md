@@ -941,6 +941,12 @@ Redis visibility for an unacked task is **3 hours**, above the 2-hour hard limit
 
 **Celery default queue:** `backup`, `backup_replicate`, `service_migrate`, `service_migrate_undo`, `service_migrate_dest_recover`, stale cleanup, `housekeeping_job` (`retention`, `herder_backup`), `exclusive_job` (OS/container patch, update checks, stack lifecycle, templates, `host_reboot`, `host_facts`), and `host_bootstrap_job` (`host_bootstrap`, ack on receipt, no retry, expires after 120 seconds). **nmap queue:** LAN scans and the vuln pack, on `celery-worker-nmap` only. Exclusive DB rules still prevent two concurrent jobs of the same type on one host. `retention` and `herder_backup` do not take that host slot. Raising `CELERY_CONCURRENCY` does not double-run a container patch. Recycling **web** does not fail a Celery job. Recycling **celery-worker** fails one that is **running**. Wiki: [Multi-worker](../wiki/operations/multi-worker.md).
 
+### Optional scheduler service
+
+Web runs the schedule in-process unless you move it. Hosted `/mcp` stays in web. A second web replica is not required.
+
+Set `PIHERDER_SCHEDULER_EXTERNAL=true`, recreate **web**, then `docker compose --profile scheduler up -d scheduler`. The scheduler process holds a Redis lock (`piherder:scheduler:leader`) and web pauses its schedule. If that process stops, the lock expires and web takes the schedule again. Leave the flag unset and the profile off to keep the schedule in web. About reads the scheduler process job list while the flag is on.
+
 Full env list: [`.env.example`](../.env.example).
 
 ### Host dependency check

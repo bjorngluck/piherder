@@ -1248,6 +1248,11 @@ async def create_api_token_form(
             _settings_url("api", error=str(e.message)[:120], api_panel="tokens"),
             status_code=303,
         )
+    except tok_svc.ScopeExceedsRole as e:
+        return RedirectResponse(
+            _settings_url("api", error=str(e)[:120], api_panel="tokens"),
+            status_code=303,
+        )
     try:
         session.add(
             make_audit_log(

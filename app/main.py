@@ -161,44 +161,42 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         logger.warning("Fleet backup schedule cleanup skipped: %s", e)
 
-    # Start APScheduler (per-server schedules + PiHerder self-backup)
-    if HAS_SCHEDULER and scheduler and not scheduler.running:
-        scheduler.start()
-        try:
-            from .services.scheduler_visibility import attach_fire_listener
+    # Start APScheduler (per-server schedules + PiHerder self-backup).
+    # The optional scheduler service takes the lock. Web stays one process
+    # and keeps hosted /mcp. With the flag off, web runs the schedule.
+    from .services.scheduler_leader import scheduler_external_enabled
 
-            attach_fire_listener(scheduler)
-        except Exception as e:
-            logger.warning("Scheduler fire listener skipped: %s", e)
-        try:
-            from .services.scheduler import (
-                sync_all_server_cron_jobs,
-                sync_docker_inventory_schedule,
-                sync_host_facts_schedule,
-                sync_herder_backup_schedule,
-                sync_herder_backup_pending_watch,
-                sync_missed_schedule_watch,
-                sync_stale_data_cleanup_schedule,
-                sync_stack_health_schedule,
-                sync_integrations_poll_schedule,
-                sync_cert_renew_schedule,
-                sync_template_drift_schedule,
-                sync_nmap_schedules,
-            )
-            sync_all_server_cron_jobs(scheduler, HAS_SCHEDULER)
-            sync_herder_backup_schedule(scheduler, HAS_SCHEDULER)
-            sync_herder_backup_pending_watch(scheduler, HAS_SCHEDULER)
-            sync_missed_schedule_watch(scheduler, HAS_SCHEDULER)
-            sync_stale_data_cleanup_schedule(scheduler, HAS_SCHEDULER)
-            sync_docker_inventory_schedule(scheduler, HAS_SCHEDULER)
-            sync_host_facts_schedule(scheduler, HAS_SCHEDULER)
-            sync_stack_health_schedule(scheduler, HAS_SCHEDULER)
-            sync_integrations_poll_schedule(scheduler, HAS_SCHEDULER)
-            sync_cert_renew_schedule(scheduler, HAS_SCHEDULER)
-            sync_template_drift_schedule(scheduler, HAS_SCHEDULER)
-            sync_nmap_schedules(scheduler, HAS_SCHEDULER)
-        except Exception as e:
-            print(f"Scheduler init skipped: {e}")
+    _scheduler_external = scheduler_external_enabled()
+    _scheduler_lead_task = None
+    if HAS_SCHEDULER and scheduler and not _scheduler_external:
+        from .services.scheduler_boot import ensure_started
+
+        ensure_started(scheduler, HAS_SCHEDULER)
+    elif HAS_SCHEDULER and scheduler and _scheduler_external:
+        import asyncio
+        import time
+
+        from .services.scheduler_boot import ensure_paused, ensure_started, publish_if_leading
+        from .services.scheduler_leader import ROLE_WEB, Leader
+
+        async def _scheduler_lead() -> None:
+            holder = Leader(role=ROLE_WEB)
+            last_sync = 0.0
+            while True:
+                leading = holder.claim()
+                if leading:
+                    due = time.monotonic() - last_sync >= 30
+                    from .services.scheduler_boot import _firing
+
+                    if due or not _firing(scheduler):
+                        ensure_started(scheduler, HAS_SCHEDULER)
+                        publish_if_leading(scheduler, HAS_SCHEDULER)
+                        last_sync = time.monotonic()
+                else:
+                    ensure_paused(scheduler)
+                await asyncio.sleep(5)
+
+        _scheduler_lead_task = asyncio.create_task(_scheduler_lead())
 
     # Seed builtin service templates into catalog (idempotent)
     try:
@@ -234,7 +232,9 @@ async def lifespan(app: FastAPI):
 
     yield
 
-    if HAS_SCHEDULER and scheduler and scheduler.running:
+    if _scheduler_lead_task is not None:
+        _scheduler_lead_task.cancel()
+    if HAS_SCHEDULER and scheduler and getattr(scheduler, "running", False):
         scheduler.shutdown()
 
 
@@ -407,8 +407,10 @@ app.add_middleware(DemoOpenApiGateMiddleware)
 # runs last-added first on request, first-added last on response — add CSP
 # early so it runs late on the response and can still set headers.)
 from .security.headers import SecurityHeadersMiddleware
+from .services.api_deprecation import DeprecationHeaderMiddleware
 
 app.add_middleware(SecurityHeadersMiddleware)
+app.add_middleware(DeprecationHeaderMiddleware)
 
 # Optional CORS (opt-in allowlist). Default off — UI is same-origin; n8n/HA are server-side.
 # CORS is not an auth layer: /api/v1 still requires Bearer + scopes + IP allowlist.

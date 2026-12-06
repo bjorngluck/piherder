@@ -330,6 +330,10 @@ def _issue_grant(
     from .demo import raise_if_demo
 
     raise_if_demo("api_token")
+    try:
+        scopes = tok.scopes_for_owner(user, scopes)
+    except tok.ScopeExceedsRole as exc:
+        raise OAuthError("invalid_scope", str(exc)) from exc
     plain = ACCESS_PREFIX + secrets.token_urlsafe(tok.TOKEN_BYTES)
     now = datetime.utcnow()
     api = ApiToken(
@@ -430,6 +434,11 @@ def refresh_grant(session: Session, *, refresh_token: str, client_id: str) -> di
     if not client:
         raise OAuthError("invalid_grant", "The MCP client was revoked.")
     scopes = parse_oauth_scopes(row.scopes)
+    owner = session.get(User, api.created_by_user_id) if api.created_by_user_id else None
+    if owner is None or not owner.is_active:
+        raise OAuthError("invalid_grant", "The person who owns this token is not active.")
+    ceiling = tok.role_scope_ceiling(owner.role)
+    scopes = [name for name in scopes if name in ceiling] or [tok.SCOPE_READ]
     plain = ACCESS_PREFIX + secrets.token_urlsafe(tok.TOKEN_BYTES)
     api.token_prefix = plain[:12]
     api.token_hash = tok.hash_token(plain)

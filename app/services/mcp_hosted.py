@@ -37,6 +37,7 @@ from starlette.background import BackgroundTasks
 
 from ..version_info import APP_VERSION
 from . import api_tokens as tok_svc
+from .api_deprecation import CONFIRM_SENTENCE, SYNC_SENTENCE, header_values, tool_notices
 
 logger = logging.getLogger(__name__)
 
@@ -119,6 +120,10 @@ _SERVER_INSTRUCTIONS = (
     "It is not a docker_prune job and it has no schedule. "
     "prune_build_cache clears the Docker build cache and the buildx cache. "
     "It needs the edit scope. It is not a docker_prune job and it has no schedule. "
+    "prune_volumes and prune_build_cache stay synchronous on v1. "
+    "PiHerder 2.0 runs them as a job and returns a job id. "
+    "confirm stays required on v1. "
+    "PiHerder 2.0 replaces confirm with a proposal a person approves. "
     "Do not invent SSH, undo, a console, token admin, "
     "docker_stack_down, docker_stack_remove, or stale-data cleanup. "
     "Tools appear only for scopes on this token. A token without read has no tools."
@@ -144,6 +149,14 @@ def _int_prop(description: str) -> dict[str, str]:
 
 def _str_prop(description: str) -> dict[str, str]:
     return {"type": "string", "description": description}
+
+
+def _confirm_prop(description: str) -> dict[str, Any]:
+    return {
+        "type": "boolean",
+        "deprecated": True,
+        "description": f"{description} {CONFIRM_SENTENCE}",
+    }
 
 
 def _trigger_job_schema(server_id_prop: dict[str, str]) -> dict[str, Any]:
@@ -351,7 +364,8 @@ def tool_catalog() -> list[dict[str, Any]]:
             "name": "prune_build_cache",
             "description": (
                 "Prune the Docker build cache and the buildx cache on one host. "
-                "Needs the edit scope. One audit row. Not a docker_prune job and not scheduled."
+                "Needs the edit scope. One audit row. Not a docker_prune job and not scheduled. "
+                + SYNC_SENTENCE
             ),
             "scope": tok_svc.SCOPE_EDIT,
             "inputSchema": _obj_schema({"server_id": sid}, ["server_id"]),
@@ -368,16 +382,16 @@ def tool_catalog() -> list[dict[str, Any]]:
                 "confirm true deletes them only when the token also has destructive and approval_skip, and writes one audit row. "
                 "edit does not include destructive. destructive does not include approval_skip. "
                 "Not a docker_prune job and not scheduled. "
-                "Dry-run first and get a human's OK."
+                "Dry-run first and get a human's OK. "
+                + SYNC_SENTENCE
             ),
             "scope": tok_svc.SCOPE_EDIT,
             "inputSchema": _obj_schema(
                 {
                     "server_id": sid,
-                    "confirm": {
-                        "type": "boolean",
-                        "description": "Must be true to delete. Needs destructive and approval_skip. Not required when dry_run is true.",
-                    },
+                    "confirm": _confirm_prop(
+                        "Must be true to delete. Needs destructive and approval_skip. Not required when dry_run is true."
+                    ),
                     "dry_run": {
                         "type": "boolean",
                         "description": "Best-effort preview of dangling volumes and sizes. Not an exact match for docker volume prune -f. Deletes nothing.",
@@ -451,10 +465,7 @@ def tool_catalog() -> list[dict[str, Any]]:
                     "server_id": sid,
                     "dest_server_id": _int_prop("Destination server id"),
                     "project": _str_prop("Compose project name. Not a filesystem path."),
-                    "confirm": {
-                        "type": "boolean",
-                        "description": "Must be true. The source stack is left stopped.",
-                    },
+                    "confirm": _confirm_prop("Must be true. The source stack is left stopped."),
                 },
                 ["server_id", "dest_server_id", "project", "confirm"],
             ),
@@ -492,10 +503,7 @@ def tool_catalog() -> list[dict[str, Any]]:
             "inputSchema": _obj_schema(
                 {
                     "integration_id": _int_prop("LAN Discovery integration id"),
-                    "confirm": {
-                        "type": "boolean",
-                        "description": "Must be true.",
-                    },
+                    "confirm": _confirm_prop("Must be true."),
                     "intensity": _str_prop(
                         "discovery, inventory, detailed, or deep. Default discovery."
                     ),
@@ -615,10 +623,7 @@ def tool_catalog() -> list[dict[str, Any]]:
                 {
                     "integration_id": _int_prop("LAN Discovery integration id"),
                     "device_id": _int_prop("Device id"),
-                    "confirm": {
-                        "type": "boolean",
-                        "description": "Must be true. There is no undo.",
-                    },
+                    "confirm": _confirm_prop("Must be true. There is no undo."),
                 },
                 ["integration_id", "device_id", "confirm"],
             ),
@@ -634,10 +639,7 @@ def tool_catalog() -> list[dict[str, Any]]:
             "inputSchema": _obj_schema(
                 {
                     "integration_id": _int_prop("LAN Discovery integration id"),
-                    "confirm": {
-                        "type": "boolean",
-                        "description": "Must be true. There is no undo.",
-                    },
+                    "confirm": _confirm_prop("Must be true. There is no undo."),
                 },
                 ["integration_id", "confirm"],
             ),
@@ -656,10 +658,7 @@ def tool_catalog() -> list[dict[str, Any]]:
                 {
                     "integration_id": _int_prop("LAN Discovery integration id"),
                     "device_id": _int_prop("Device id"),
-                    "confirm": {
-                        "type": "boolean",
-                        "description": "Must be true.",
-                    },
+                    "confirm": _confirm_prop("Must be true."),
                     "intensity": _str_prop(
                         "discovery, inventory, detailed, or deep. Default deep."
                     ),
@@ -1727,4 +1726,10 @@ async def handle_mcp_http(request: Request, session: Session) -> Response:
         payload = _rpc_error(message.get("id"), -32603, "Internal error")
     if payload is None:
         return Response(status_code=202, headers={"Cache-Control": "no-store"})
-    return _encode_rpc(payload, sse=_wants_sse(accept))
+    response = _encode_rpc(payload, sse=_wants_sse(accept))
+    if rpc_method == "tools/call":
+        params = message.get("params") if isinstance(message.get("params"), dict) else {}
+        name = params.get("name") if isinstance(params, dict) else None
+        for key, value in header_values(tool_notices(name if isinstance(name, str) else "")).items():
+            response.headers[key] = value
+    return response

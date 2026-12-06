@@ -92,6 +92,8 @@ services:
       EDGE_CERTS_DIR: ${EDGE_CERTS_DIR:-/certs}
       CADDY_ADMIN_URL: ${CADDY_ADMIN_URL:-http://caddy:2019}
       CADDYFILE_PATH: ${CADDYFILE_PATH:-/caddy/Caddyfile}
+      # Off: web runs the schedule. On: the scheduler profile holds it.
+      PIHERDER_SCHEDULER_EXTERNAL: ${PIHERDER_SCHEDULER_EXTERNAL:-false}
     volumes:
       # Host path for rsync backup destinations (override if you use another dir)
       - ${PIHERDER_BACKUP_HOST_PATH:-./backups}:/backups
@@ -183,6 +185,41 @@ services:
       timeout: 15s
       retries: 5
       start_period: 60s
+
+  # Optional scheduler. A plain `docker compose up` does not start it.
+  # Web keeps the schedule, and hosted /mcp, until both of these are set:
+  #   PIHERDER_SCHEDULER_EXTERNAL=true on web (recreate web)
+  #   docker compose --profile scheduler up -d scheduler
+  # One Redis lock. The scheduler process takes it from web. Web takes it
+  # back if this process stops. This does not add a second web replica.
+  scheduler:
+    profiles: ["scheduler"]
+    <<: *piherder-image
+    container_name: piherder-scheduler
+    command: python -m app.scheduler_service
+    restart: unless-stopped
+    environment:
+      <<: *piherder-app-env
+      PIHERDER_SCHEDULER_ROLE: scheduler
+    volumes:
+      - ${PIHERDER_BACKUP_HOST_PATH:-./backups}:/backups
+      - ./piherder_backups:/herder_backups
+      - ./piherder_data:/data
+      - ./certs:/certs
+      - ./Caddyfile:/caddy/Caddyfile:ro
+    depends_on:
+      db:
+        condition: service_started
+      redis:
+        condition: service_started
+      web:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from app.services.scheduler_leader import leader_is_scheduler; raise SystemExit(0 if leader_is_scheduler() else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
 
   # LAN discovery (nmap). Opt-in profile. A plain `docker compose up` does not
   # start this container.

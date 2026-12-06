@@ -49,7 +49,7 @@ def test_hosted_schema_matches_the_contract_file():
     assert [tool["name"] for tool in parsed] == names
 
 
-def test_adapter_contract_is_hosted_except_prune_volumes():
+def test_adapter_contract_is_hosted_except_propose_volume_prune():
     recorded = [
         line.strip()
         for line in (_FIXTURES / "mcp_adapter_tools.txt").read_text(encoding="utf-8").splitlines()
@@ -57,7 +57,7 @@ def test_adapter_contract_is_hosted_except_prune_volumes():
     ]
     gap = name_gap(catalog_names(tool_catalog()), recorded)
     assert gap == {
-        "missing_from_right": ["propose_volume_prune", "prune_volumes"],
+        "missing_from_right": ["propose_volume_prune"],
         "extra_on_right": [],
     }
 
@@ -73,3 +73,4 @@ def test_ha_services_are_a_subset_of_hosted_tools():
     assert gap["extra_on_right"] == []
     assert "trigger_job" in recorded
     assert "prune_volumes" in gap["missing_from_right"]
+    assert "propose_volume_prune" in gap["missing_from_right"]

@@ -11,7 +11,7 @@ Each section shares:
 
 | Tab | Path | Purpose | Why it is separate |
 |-----|------|---------|---------------------|
-| **Integrations** | `/integrations` (default) | Connect Kuma, Grafana, Pi-hole, NPM, **generic links**, **LAN Discovery** | Vendor adapters + bookmarks + optional nmap |
+| **Integrations** | `/integrations` (default) | Connect Kuma, Grafana, Pi-hole, NPM, **generic links**, **SiteWatcher**, **LAN Discovery** | Vendor adapters + bookmarks + a public status summary + optional nmap |
 | **Certificates** | `/certificates` | TLS vault + service maps + SSH deploy ([obtain PEMs with ACME](certificates-obtain-acme.md) if needed) | PEMs are sensitive and multi-consumer |
 | **Templates** | `/templates` | Service template catalog & deploy (**OOTB** / **Yours** badges) | Stack recipes, not product logins |
 | **Network** | `/dns` | Host DNS, service paths (**By path type** stats), Hosts/Path maps | Topology view of names and edges |
@@ -57,6 +57,7 @@ Journey: [Operator scenarios — Journey E](../getting-started/operator-scenario
 | [LAN Discovery (nmap)](lan-discovery.md) | Opt-in CIDR scans, devices, map names/kinds, Hosts map overlay, schedules | Want an end-to-end LAN view without linking every host |
 | [Nginx Proxy Manager](npm.md) | Proxy hosts, certificate pull, admin create/edit/delete | Inventory edge hosts and cert material |
 | [Generic links](generic-links.md) | HA / Frigate / n8n / custom URL + reachability + Services chips | Want a deep link without a full adapter |
+| [SiteWatcher](sitewatcher.md) | Read-only public status: last state per site, overall availability | Want an outside monitor next to the local uptime tools |
 | [Certificates](certificates.md) | Encrypted store, PEM upload, deploy maps, NPM renew | Push TLS files to many consumers |
 | [Network maps](dns-fabric.md) | Host A + service paths; Hosts/Path maps; **runtime stack** expand + order | Visualise name → host → app → containers |
 

@@ -45,6 +45,7 @@ INTEGRATION_TYPE_LABELS: dict[str, str] = {
     "npm": "NPM",
     "uptime_kuma": "Uptime Kuma",
     "grafana": "Grafana",
+    "sitewatcher": "SiteWatcher",
 }
 
 MAX_FAVOURITES = 24

@@ -421,6 +421,18 @@ def _sort_key(job: dict[str, Any]) -> tuple:
     return (0, stamp, name)
 
 
+def _local_scheduler_firing(scheduler) -> bool:
+    state = getattr(scheduler, "state", None)
+    if state is None:
+        return bool(getattr(scheduler, "running", False))
+    try:
+        from apscheduler.schedulers.base import STATE_RUNNING
+
+        return state == STATE_RUNNING
+    except Exception:
+        return bool(getattr(scheduler, "running", False))
+
+
 def scheduler_snapshot(scheduler, has_scheduler: bool) -> dict[str, Any]:
     """Rows for About. Empty jobs when the scheduler is down."""
     if not has_scheduler or scheduler is None:
@@ -431,8 +443,14 @@ def scheduler_snapshot(scheduler, has_scheduler: bool) -> dict[str, Any]:
             "jobs": [],
             "groups": [],
         }
-    running = bool(getattr(scheduler, "running", False))
+    running = _local_scheduler_firing(scheduler)
     if not running:
+        from .scheduler_leader import read_snapshot, scheduler_external_enabled
+
+        if scheduler_external_enabled():
+            published = read_snapshot()
+            if published is not None:
+                return published
         return {
             "available": True,
             "running": False,

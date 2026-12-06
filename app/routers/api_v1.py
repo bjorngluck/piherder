@@ -10,7 +10,7 @@ from contextvars import ContextVar
 from datetime import datetime
 from typing import Any, Optional
 
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Header, HTTPException, Request, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Header, HTTPException, Query, Request, UploadFile, status
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from sqlmodel import Session, func, select
@@ -20,6 +20,7 @@ from ..models import ApiToken, Job, Notification, Server, User
 from ..security.auth import get_admin_user
 from ..services import api_summary as summary_svc
 from ..services import api_tokens as tok_svc
+from ..services.api_deprecation import CONFIRM_SENTENCE, SYNC_SENTENCE
 from ..services import jobs as job_service
 from ..services import os_patching
 from ..services.server_audit import record_server_audit
@@ -34,12 +35,17 @@ ALLOWED_JOB_TYPES = frozenset(tok_svc.JOB_FEATURE_KEY.keys())
 class ApiAuth:
     """Resolved API token + optional acting user id for audit."""
 
-    def __init__(self, token: ApiToken, client_ip: str | None = None):
+    def __init__(
+        self,
+        token: ApiToken,
+        client_ip: str | None = None,
+        owner: User | None = None,
+    ):
         self.token = token
         self.user_id = token.created_by_user_id
         self.token_id = token.id
         self.token_name = token.name
-        self.scopes = tok_svc.parse_scopes(token.scopes)
+        self.scopes = tok_svc.bound_scopes(token, owner)
         self.client_ip = client_ip
 
     def require(self, scope: str) -> None:
@@ -145,6 +151,15 @@ def get_api_auth(
             detail="Invalid or revoked API token",
             headers={"WWW-Authenticate": "Bearer"},
         )
+    owner = None
+    if token.created_by_user_id:
+        owner = session.get(User, token.created_by_user_id)
+        if owner is None or not owner.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="The person who owns this token is not active",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
     cidrs = tok_svc.parse_allowed_cidrs(getattr(token, "allowed_cidrs", None))
     if cidrs and not tok_svc.client_ip_allowed(cidrs, client_ip):
         raise HTTPException(
@@ -164,7 +179,7 @@ def get_api_auth(
             client_ip=client_ip,
             what=f"{request.method} {request.url.path}",
         )
-    return ApiAuth(token, client_ip=client_ip)
+    return ApiAuth(token, client_ip=client_ip, owner=owner)
 
 
 def _container_count(s: Server) -> int | None:
@@ -1488,9 +1503,11 @@ def _refuse_if_host_busy(session: Session, server_id: int) -> None:
 @router.post(
     "/servers/{server_id}/docker/build-cache",
     summary="Prune Docker build cache",
+    deprecated=True,
     description=(
         "Requires scope `edit`. Runs docker builder prune and docker buildx prune "
-        "on the host. One audit row. Not a docker_prune job and not scheduled."
+        "on the host. One audit row. Not a docker_prune job and not scheduled. "
+        + SYNC_SENTENCE
     ),
 )
 def prune_build_cache(
@@ -1538,13 +1555,14 @@ def prune_build_cache(
 class VolumePruneBody(BaseModel):
     """Unused Docker volumes. Not a docker_prune job and not scheduled."""
 
-    confirm: bool = False
+    confirm: bool = Field(False, deprecated=True, description=CONFIRM_SENTENCE)
     dry_run: bool = False
 
 
 @router.post(
     "/servers/{server_id}/docker/volumes",
     summary="Prune unused Docker volumes",
+    deprecated=True,
     description=(
         "A dry run needs scope `edit`. It lists dangling volumes and sizes and deletes nothing. "
         "That set can differ slightly from what docker volume prune -f removes "
@@ -1558,7 +1576,11 @@ class VolumePruneBody(BaseModel):
         "Not a docker_prune job and not scheduled. "
         "The host page queues a separate docker_prune job. Hosted prune_volumes "
         "calls this route. Adapter 0.4.4 does not list that tool. "
-        "Agents should dry-run first and get a human's OK before confirm true."
+        "The unreleased 0.4.5 line does. "
+        "Agents should dry-run first and get a human's OK before confirm true. "
+        + SYNC_SENTENCE
+        + " "
+        + CONFIRM_SENTENCE
     ),
 )
 def prune_volumes(
@@ -1684,7 +1706,7 @@ class MoveCreateBody(BaseModel):
 
     dest_server_id: int
     project: str = Field(..., description="Compose project name. Not a filesystem path.")
-    confirm: bool = False
+    confirm: bool = Field(False, deprecated=True, description=CONFIRM_SENTENCE)
 
 
 @router.post(
@@ -1695,7 +1717,8 @@ class MoveCreateBody(BaseModel):
         "Requires scope jobs, feature:docker when the token is feature-restricted, "
         "and the docker flag on source and destination. confirm must be true. "
         "The herder Move flag still gates this route. Hosted MCP start_move calls "
-        "this route. There is no undo."
+        "this route. There is no undo. "
+        + CONFIRM_SENTENCE
     ),
 )
 def create_server_move(
@@ -1774,7 +1797,7 @@ def create_server_move(
 class DiscoveryScanBody(BaseModel):
     """Start a scan of the ranges saved on this LAN Discovery integration."""
 
-    confirm: bool = False
+    confirm: bool = Field(False, deprecated=True, description=CONFIRM_SENTENCE)
     intensity: str = "discovery"
 
     model_config = {"extra": "forbid"}
@@ -1853,7 +1876,8 @@ def get_discovery_run(
     description=(
         "Scope jobs. confirm must be true. Targets are the ranges saved on "
         "this integration. The body cannot set targets or vulnerability scripts. "
-        "Hosted MCP start_discovery calls this route."
+        "Hosted MCP start_discovery calls this route. "
+        + CONFIRM_SENTENCE
     ),
 )
 def create_discovery_scan(
@@ -1960,7 +1984,7 @@ class DiscoveryLinkBody(BaseModel):
 class DiscoveryDeviceScanBody(BaseModel):
     """Scan one device that already sits inside the saved ranges."""
 
-    confirm: bool = False
+    confirm: bool = Field(False, deprecated=True, description=CONFIRM_SENTENCE)
     intensity: str = "deep"
 
     model_config = {"extra": "forbid"}
@@ -2200,7 +2224,8 @@ def unlink_discovery_device(
     summary="Purge one LAN Discovery device",
     description=(
         "Scope edit. confirm=true is required. A linked device is refused. "
-        "There is no undo."
+        "There is no undo. "
+        + CONFIRM_SENTENCE
     ),
 )
 def delete_discovery_device(
@@ -2208,7 +2233,7 @@ def delete_discovery_device(
     device_id: int,
     session: Session = Depends(get_session),
     auth: ApiAuth = Depends(get_api_auth),
-    confirm: bool = False,
+    confirm: bool = Query(False, deprecated=True, description=CONFIRM_SENTENCE),
 ):
     from ..services.nmap.public_api import purge_one_device
 
@@ -2227,14 +2252,15 @@ def delete_discovery_device(
     summary="Purge offline LAN Discovery devices",
     description=(
         "Scope edit. confirm=true is required. Removes devices in the stale "
-        "state. Linked devices stay. There is no undo."
+        "state. Linked devices stay. There is no undo. "
+        + CONFIRM_SENTENCE
     ),
 )
 def purge_stale_discovery_devices(
     integration_id: int,
     session: Session = Depends(get_session),
     auth: ApiAuth = Depends(get_api_auth),
-    confirm: bool = False,
+    confirm: bool = Query(False, deprecated=True, description=CONFIRM_SENTENCE),
 ):
     from ..services.nmap.public_api import purge_stale_devices
 
@@ -2255,7 +2281,8 @@ def purge_stale_discovery_devices(
     description=(
         "Scope jobs. confirm must be true. The device address must sit inside "
         "the ranges saved on this integration. Vulnerability scripts stay off. "
-        "Hosted MCP scan_discovery_device calls this route."
+        "Hosted MCP scan_discovery_device calls this route. "
+        + CONFIRM_SENTENCE
     ),
 )
 def create_discovery_device_scan(
@@ -2447,6 +2474,8 @@ def admin_create_token(
         )
     except DemoBlocked as e:
         raise HTTPException(status_code=403, detail=e.message) from e
+    except tok_svc.ScopeExceedsRole as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
     from ..services.admin_alerts import notify_api_token_created
 
     notify_api_token_created(

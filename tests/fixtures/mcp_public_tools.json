@@ -228,7 +228,7 @@
     "name": "prune_docker"
   },
   {
-    "description": "Prune the Docker build cache and the buildx cache on one host. Needs the edit scope. One audit row. Not a docker_prune job and not scheduled.",
+    "description": "Prune the Docker build cache and the buildx cache on one host. Needs the edit scope. One audit row. Not a docker_prune job and not scheduled. PiHerder 2.0 runs this as a job and returns a job id. This v1 call stays synchronous.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -245,12 +245,13 @@
     "name": "prune_build_cache"
   },
   {
-    "description": "Prune unused Docker volumes on one host. dry_run true is a best-effort preview of dangling volumes and sizes. It deletes nothing. That set can differ slightly from what docker volume prune -f removes on newer Docker versions, and there is a small time gap between the dry run and the delete. It is not an exact match. confirm is not required for a dry run. A dry run needs the edit scope. confirm true deletes them only when the token also has destructive and approval_skip, and writes one audit row. edit does not include destructive. destructive does not include approval_skip. Not a docker_prune job and not scheduled. Dry-run first and get a human's OK.",
+    "description": "Prune unused Docker volumes on one host. dry_run true is a best-effort preview of dangling volumes and sizes. It deletes nothing. That set can differ slightly from what docker volume prune -f removes on newer Docker versions, and there is a small time gap between the dry run and the delete. It is not an exact match. confirm is not required for a dry run. A dry run needs the edit scope. confirm true deletes them only when the token also has destructive and approval_skip, and writes one audit row. edit does not include destructive. destructive does not include approval_skip. Not a docker_prune job and not scheduled. Dry-run first and get a human's OK. PiHerder 2.0 runs this as a job and returns a job id. This v1 call stays synchronous.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
         "confirm": {
-          "description": "Must be true to delete. Needs destructive and approval_skip. Not required when dry_run is true.",
+          "deprecated": true,
+          "description": "Must be true to delete. Needs destructive and approval_skip. Not required when dry_run is true. PiHerder 2.0 replaces confirm with a proposal a person approves. This v1 field still works.",
           "type": "boolean"
         },
         "dry_run": {
@@ -378,7 +379,8 @@
       "additionalProperties": false,
       "properties": {
         "confirm": {
-          "description": "Must be true. The source stack is left stopped.",
+          "deprecated": true,
+          "description": "Must be true. The source stack is left stopped. PiHerder 2.0 replaces confirm with a proposal a person approves. This v1 field still works.",
           "type": "boolean"
         },
         "dest_server_id": {
@@ -429,7 +431,8 @@
       "additionalProperties": false,
       "properties": {
         "confirm": {
-          "description": "Must be true.",
+          "deprecated": true,
+          "description": "Must be true. PiHerder 2.0 replaces confirm with a proposal a person approves. This v1 field still works.",
           "type": "boolean"
         },
         "integration_id": {
@@ -614,7 +617,8 @@
       "additionalProperties": false,
       "properties": {
         "confirm": {
-          "description": "Must be true. There is no undo.",
+          "deprecated": true,
+          "description": "Must be true. There is no undo. PiHerder 2.0 replaces confirm with a proposal a person approves. This v1 field still works.",
           "type": "boolean"
         },
         "device_id": {
@@ -641,7 +645,8 @@
       "additionalProperties": false,
       "properties": {
         "confirm": {
-          "description": "Must be true. There is no undo.",
+          "deprecated": true,
+          "description": "Must be true. There is no undo. PiHerder 2.0 replaces confirm with a proposal a person approves. This v1 field still works.",
           "type": "boolean"
         },
         "integration_id": {
@@ -663,7 +668,8 @@
       "additionalProperties": false,
       "properties": {
         "confirm": {
-          "description": "Must be true.",
+          "deprecated": true,
+          "description": "Must be true. PiHerder 2.0 replaces confirm with a proposal a person approves. This v1 field still works.",
           "type": "boolean"
         },
         "device_id": {

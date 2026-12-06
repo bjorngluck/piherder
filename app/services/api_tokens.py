@@ -147,6 +147,76 @@ def scopes_csv(scopes: Iterable[str] | str | None) -> str:
     return ",".join(normalize_scopes(scopes))
 
 
+class ScopeExceedsRole(ValueError):
+    """Requested scopes are wider than the owning person's role."""
+
+
+# admin is the owner role until 2.0 stores the name owner.
+# approval_skip and admin stay with the owner. Operators already run fleet
+# jobs, including a confirmed volume delete, so destructive is in their ceiling.
+# feature:* only narrows a token.
+_OWNER_SCOPE_CEILING = VALID_SCOPES
+_OPERATOR_SCOPE_CEILING = frozenset(
+    {
+        SCOPE_READ,
+        SCOPE_JOBS,
+        SCOPE_EDIT,
+        SCOPE_FILES,
+        SCOPE_DESTRUCTIVE,
+    }
+) | FEATURE_SCOPES
+_VIEWER_SCOPE_CEILING = frozenset({SCOPE_READ}) | FEATURE_SCOPES
+
+
+def role_scope_ceiling(role: str | None) -> frozenset[str]:
+    """Scopes a person with this role may grant. ``owner`` matches admin."""
+    from ..security.auth import ROLE_ADMIN, ROLE_OPERATOR, normalize_role
+
+    named = normalize_role(role)
+    if named == ROLE_ADMIN:
+        return _OWNER_SCOPE_CEILING
+    if named == ROLE_OPERATOR:
+        return _OPERATOR_SCOPE_CEILING
+    return _VIEWER_SCOPE_CEILING
+
+
+def role_ceiling_label(role: str | None) -> str:
+    from ..security.auth import ROLE_ADMIN, normalize_role
+
+    if normalize_role(role) == ROLE_ADMIN:
+        return "owner"
+    return normalize_role(role)
+
+
+def scopes_for_owner(owner: User, scopes: Iterable[str] | str | None) -> list[str]:
+    """Return normalized scopes, or refuse when they exceed the owner."""
+    if owner is None or not getattr(owner, "is_active", False):
+        raise ScopeExceedsRole("The person who owns this token is not active")
+    wanted = normalize_scopes(scopes)
+    ceiling = role_scope_ceiling(getattr(owner, "role", None))
+    extra = sorted(scope for scope in wanted if scope not in ceiling)
+    if extra:
+        who = role_ceiling_label(getattr(owner, "role", None))
+        raise ScopeExceedsRole(
+            f"A token cannot exceed its {who}. Remove: {', '.join(extra)}"
+        )
+    return wanted
+
+
+def bound_scopes(token: ApiToken, owner: User | None) -> set[str]:
+    """Scopes the token may use right now.
+
+    A row with no owner keeps its saved scopes (tokens created before this
+    ceiling). A row with an owner is limited to that person's role.
+    """
+    stored = parse_scopes(token.scopes)
+    if not getattr(token, "created_by_user_id", None) or owner is None:
+        return stored
+    if not getattr(owner, "is_active", False):
+        return set()
+    return stored & role_scope_ceiling(getattr(owner, "role", None))
+
+
 def parse_scopes(csv: str | None) -> set[str]:
     return set(normalize_scopes(csv or ""))
 
@@ -523,6 +593,8 @@ def create_api_token(
     from .demo import raise_if_demo
 
     raise_if_demo("api_token")
+    if created_by is not None:
+        scopes = scopes_for_owner(created_by, scopes)
     plain = generate_plaintext_token()
     row = ApiToken(
         name=(name or "unnamed").strip()[:120] or "unnamed",
@@ -620,6 +692,10 @@ def update_api_token(
     if name is not None:
         token.name = (name or "unnamed").strip()[:120] or "unnamed"
     if scopes is not None:
+        owner_id = getattr(token, "created_by_user_id", None)
+        if owner_id:
+            owner = session.get(User, owner_id)
+            scopes = scopes_for_owner(owner, scopes)
         token.scopes = scopes_csv(scopes)
     if update_cidrs:
         token.allowed_cidrs = allowed_cidrs_json(allowed_cidrs)
@@ -787,7 +863,9 @@ def token_public_dict(token: ApiToken) -> dict:
 
 def api_meta_dict() -> dict:
     """Machine-readable API catalog for GET /api/v1 and docs."""
-    return {
+    from .api_deprecation import stamp_catalog
+
+    meta = {
         "version": "v1",
         "auth": {
             "type": "bearer",
@@ -1037,3 +1115,4 @@ def api_meta_dict() -> dict:
             ),
         },
     }
+    return stamp_catalog(meta)

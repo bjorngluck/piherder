@@ -477,8 +477,13 @@ def post_login_path(
 
 
 def normalize_role(role: str | None) -> str:
-    """Map stored role to a known role. Unknown/empty → viewer (fail closed)."""
+    """Map stored role to a known role. Unknown/empty → viewer (fail closed).
+
+    ``owner`` is the 2.0 name for the admin role. Stored rows stay ``admin``.
+    """
     r = (role or "").strip().lower()
+    if r == "owner":
+        r = ROLE_ADMIN
     return r if r in VALID_ROLES else ROLE_VIEWER
 
 

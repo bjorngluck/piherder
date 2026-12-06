@@ -1,6 +1,6 @@
 # PiHerder v1.16.0: ready for 2.0
 
-**Status:** **Opened** 2026-12-06. The destructive token scope is in the tree. The rest of the vote is not built. No tag.
+**Status:** **Opened** 2026-12-06. Must, Should, and both Discover items are in the tree. The adapter 0.4.5 line lists `prune_volumes` and is not tagged. No tag.
 
 **Date opened:** 2026-12-06.
 
@@ -18,7 +18,7 @@
 
 **Related:** [PLAN_v1.15.0.md](PLAN_v1.15.0.md) · [PLAN_v1.14.0.md](PLAN_v1.14.0.md) · [PLAN_v2.0.0.md](PLAN_v2.0.0.md) · [design/71-token-scopes.md](design/71-token-scopes.md)
 
-> Opened 2026-12-06 from shipped `main` after **v1.15.0**. Package stays `1.15.0`. The destructive scope is in the tree. The rest of the vote is not built. Issues stay open until asked. Placeholders only (`host-a`, `example.com`).
+> Opened 2026-12-06 from shipped `main` after **v1.15.0**. Package stays `1.15.0`. Must, Should, and both Discover items are in the tree. The adapter 0.4.5 line lists `prune_volumes` and is not tagged. Issues stay open until asked. Placeholders only (`host-a`, `example.com`).
 
 ---
 
@@ -103,6 +103,12 @@ These stay notes. They are not this train.
 | 2026-12-06 | **Train opened** from shipped `main` at `2954209` after **v1.15.0**. Package stays `1.15.0`. Must: [#71](https://github.com/bjorngluck/piherder/issues/71), the [#96](https://github.com/bjorngluck/piherder/issues/96) adapter half, `prune_volumes` on the adapter, deprecation warnings, and a job model for new destructive paths. Should: command-audit redaction, server-side approval, optional scheduler service. Discover: [#102](https://github.com/bjorngluck/piherder/issues/102), fine-grained roles. Deferred: Prometheus sensor ignore, scrape status, both console known issues, column profiles, `dns_then_start`, and `/api/v2`. Nothing is built. No pull request. |
 | 2026-12-06 | **Destructive scope.** [#71](https://github.com/bjorngluck/piherder/issues/71) is in the tree. `destructive` is off by default. A volume dry run stays on `edit`. `confirm` true also needs `destructive`. The 403 does not name volumes. The audit row records `scope`. Existing volume prune stays synchronous. The issue stays open. |
 | 2026-12-06 | **Destructive jobs.** A new proposal is a job (`pending`, `running`, `succeeded`, `failed`, `cancelled`) and returns a job id. `POST /api/v1/servers/{id}/destructive-jobs` does not delete. A person approves it on the Jobs page. Immediate `confirm` also needs `approval_skip`, which is off unless the owner ticks it. Existing volume prune stays synchronous. |
+| 2026-12-06 | **Deprecation warnings.** Unused-volume prune and build-cache prune stay synchronous and warn that 2.0 returns a job id. The `confirm` field on volume prune, Move, LAN Discovery scans, and device purge stays required and warns that 2.0 replaces it with a proposal. Responses send `Deprecation` and `X-PiHerder-Deprecation`. Hosted MCP marks the same fields. No removal date. `/api/v2` is not built. |
+| 2026-12-06 | **Adapter cut.** On [piherder-mcp#10](https://github.com/bjorngluck/piherder-mcp/pull/10), package **0.4.5**. CI still installs from the lockfile, and Move, scan, and purge still send the caller's `confirm`. `prune_volumes` is added. `dry_run` true lists unused volumes. `confirm` true deletes them and the herder still requires `destructive` and `approval_skip`. Not tagged. |
+| 2026-12-06 | **Command-audit redaction.** The next line after `read -s` or `sudo -S` is stored as `[redacted]`. Assignments, `--password` and `--token`, URL userinfo, `curl -u`, a password glued to `mysql -p` or `redis-cli -a`, and `echo secret \| sudo -S` are masked. The filter stays heuristic. The wiki still says a transcript is not secret-free. |
+| 2026-12-06 | **Optional scheduler.** Profile `scheduler` runs `python -m app.scheduler_service`. Web keeps the schedule, and hosted `/mcp`, until `PIHERDER_SCHEDULER_EXTERNAL=true`. A Redis lock allows one holder. The scheduler process takes the lock from web. Web takes it back when that process stops. A second web replica is not required. |
+| 2026-12-06 | **SiteWatcher status.** Issue [#102](https://github.com/bjorngluck/piherder/issues/102). Catalog → Integrations saves a public status page URL and GETs `{page}/data?days=1`. The page shows each site's last state and the one-day availability. No credentials and no write to that service. The issue stays open. |
+| 2026-12-06 | **Role ceiling.** `owner` is another name for the admin role. Stored rows stay `admin`. A token cannot be wider than that person: an operator cannot hold `admin` or `approval_skip`, and a viewer stays on `read`. Demotion applies on the next call. Disabling the owner rejects the token. Deleting the owner revokes it. A token with no owner keeps its saved scopes. Not the 2.0 role rename. |
 
 ---
 
@@ -112,12 +118,12 @@ These stay notes. They are not this train.
 |---|------|--------|
 | 1 | Open **`v1.16.0-dev`** on shipped `main` | **Done** 2026-12-06 |
 | 2 | Record the vote | **Done** 2026-12-06. This file |
-| 3 | Must, in build order | Destructive scope and the job model are in the tree. Deprecation warnings and the adapter cut are not started |
-| 4 | Should | Volume-prune approval is in the tree. Command-audit redaction and the optional scheduler are not started |
-| 5 | Discover, if capacity remains | Not started |
+| 3 | Must, in build order | Destructive scope, the job model, deprecation warnings, and the adapter 0.4.5 line are in the tree. The adapter is not tagged |
+| 4 | Should | Volume-prune approval, command-audit redaction, and the optional scheduler service are in the tree |
+| 5 | Discover, if capacity remains | SiteWatcher status and the role ceiling are in the tree |
 | 6 | Operator QA, release notes, version pull request | Wait until asked |
 | 7 | Freeze, tag, Hub publish | Wait until asked. Package stays **1.15.0** |
 
 ---
 
-*Opened 2026-12-06. Package stays 1.15.0. The destructive scope is in the tree. The rest of the vote is not built. `/api/v2` waits for 2.0.*
+*Opened 2026-12-06. Package stays 1.15.0. Must, Should, and both Discover items are in the tree. The adapter 0.4.5 line is not tagged. `/api/v2` waits for 2.0.*

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% with catalog_section='integrations' %}
+{% include "partials/catalog_nav.html" %}
+{% endwith %}
+
+<div class="page-header mb-6">
+  <div>
+    <h1 class="text-3xl font-semibold tracking-tighter text-text">
+      {% if mode == 'edit' %}Edit SiteWatcher{% else %}Add SiteWatcher{% endif %}
+    </h1>
+    <p class="text-sm text-muted mt-1">
+      Read a public status page. PiHerder shows each site's last state and the overall availability.
+      It does not sign in and it does not change that service.
+    </p>
+  </div>
+  <div class="page-header-actions">
+    <a href="{% if integration %}/integrations/{{ integration.id }}{% else %}/integrations{% endif %}"
+       class="btn btn-secondary min-h-11">Cancel</a>
+  </div>
+</div>
+
+{% if error %}
+<div class="mb-3 p-3 banner-error border border-border rounded text-sm">
+  {% if error == 'test_failed' %}Status page could not be read{% elif error == 'invalid' %}Invalid input{% else %}Error{% endif %}
+  {% if detail %}: {{ detail }}{% endif %}
+</div>
+{% endif %}
+{% if request.query_params.get('msg') == 'test_ok' %}
+<div class="mb-3 p-3 banner-success border border-border rounded text-sm">
+  Test OK{% if request.query_params.get('detail') %}: {{ request.query_params.get('detail') }}{% endif %}
+</div>
+{% endif %}
+
+<div class="card p-5 max-w-xl">
+  <form method="post"
+        action="{% if mode == 'edit' %}/integrations/{{ integration.id }}/edit{% else %}/integrations/new/sitewatcher{% endif %}"
+        class="space-y-4">
+    <div>
+      <label class="block text-sm font-medium text-text mb-1" for="name">Display name</label>
+      <input id="name" name="name" type="text" required class="input w-full" value="{{ form.name }}">
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-text mb-1" for="base_url">Public status page URL</label>
+      <input id="base_url" name="base_url" type="url" required class="input w-full font-mono text-sm"
+             placeholder="https://status.example.com/demo"
+             value="{{ form.base_url }}">
+      <p class="text-[11px] text-muted mt-1">
+        PiHerder requests <code class="text-[10px]">/data?days=1</code> under this page.
+        Use the public page, not a sign-in URL.
+      </p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div>
+        <label class="block text-sm font-medium text-text mb-1" for="poll_interval_sec">Poll interval (sec)</label>
+        <input id="poll_interval_sec" name="poll_interval_sec" type="number" min="30" max="900"
+               class="input w-full" value="{{ form.poll_interval_sec }}">
+      </div>
+      <div class="flex flex-col justify-end gap-2 pb-1">
+        <label class="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="tls_verify" value="on" {% if form.tls_verify %}checked{% endif %}>
+          Verify TLS certificates
+        </label>
+        <label class="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="enabled" value="on" {% if form.enabled %}checked{% endif %}>
+          Enabled
+        </label>
+      </div>
+    </div>
+    {% if mode != 'edit' %}
+    <label class="flex items-start gap-2 text-xs text-muted">
+      <input type="checkbox" name="skip_test" value="on" class="mt-0.5">
+      <span>Save even if the status page cannot be read right now</span>
+    </label>
+    {% endif %}
+    <div class="flex flex-wrap gap-2 pt-2">
+      {% if mode != 'edit' %}
+      <button type="submit" name="test_only" value="1" class="btn btn-secondary min-h-11"
+              data-wait-title="Reading status page" data-wait-message="GET public JSON…">Test only</button>
+      {% endif %}
+      <button type="submit" class="btn btn-primary min-h-11"
+              data-wait-title="{% if mode == 'edit' %}Saving{% else %}Adding SiteWatcher{% endif %}"
+              data-wait-message="{% if mode == 'edit' %}Updating…{% else %}Reading and saving…{% endif %}">
+        {% if mode == 'edit' %}Save{% else %}Save status page{% endif %}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

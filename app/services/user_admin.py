@@ -100,7 +100,8 @@ def detach_and_delete_user(session: Session, target: User) -> str:
     Policy:
       - 2FA codes, passkeys, trusted devices, push, pins, OIDC links, reset tokens: **deleted**
       - Notifications, audit logs: **kept**, ``user_id`` set NULL
-      - API tokens / map edges / port notes: keep row, null creator user_id
+      - API tokens: revoke, then null creator user_id so the user row can be deleted
+      - Map edges / port notes: keep row, null creator user_id
       - Avatar files on disk: best-effort delete
 
     Returns the deleted email for audit messages.
@@ -136,6 +137,8 @@ def detach_and_delete_user(session: Session, target: User) -> str:
         n.user_id = None
         session.add(n)
     for tok in session.exec(select(ApiToken).where(ApiToken.created_by_user_id == uid)).all():
+        if tok.revoked_at is None:
+            tok.revoked_at = datetime.utcnow()
         tok.created_by_user_id = None
         session.add(tok)
     for edge in session.exec(

@@ -75,6 +75,15 @@ async def integrations_list(
                 "worker_online": st.get("worker_online"),
                 "product": prod,
                 "product_label": gen_url.product_label(prod) if prod else "",
+                "availability_percent": st.get("availability_percent")
+                if r.type == reg.TYPE_SITEWATCHER
+                else None,
+                "site_count": st.get("site_count")
+                if r.type == reg.TYPE_SITEWATCHER
+                else None,
+                "available": st.get("available")
+                if r.type == reg.TYPE_SITEWATCHER
+                else None,
             }
         )
     # Multi Pi-hole fleet summary
@@ -124,6 +133,7 @@ async def integrations_list(
             ("pihole", "pihole"),
             ("npm", "npm"),
             ("generic_url", "links"),
+            ("sitewatcher", "sitewatcher"),
         )
         if by_type.get(t)
     ]
@@ -175,6 +185,7 @@ from . import integrations_pihole as _pihole  # noqa: F401
 from . import integrations_npm as _npm  # noqa: F401
 from . import integrations_nmap as _nmap  # noqa: F401
 from . import integrations_generic as _generic  # noqa: F401
+from . import integrations_sitewatcher as _sitewatcher  # noqa: F401
 
 
 @router.get("/integrations/{integration_id}", response_class=HTMLResponse)
@@ -205,6 +216,9 @@ async def integration_detail(
     if integration.type == reg.TYPE_GENERIC_URL:
         from .integrations_generic import render_generic_detail
         return await render_generic_detail(request, session, user, integration)
+    if integration.type == reg.TYPE_SITEWATCHER:
+        from .integrations_sitewatcher import render_sitewatcher_detail
+        return await render_sitewatcher_detail(request, session, user, integration)
     raise HTTPException(400, "Unsupported integration type in UI yet")
 
 @router.get("/integrations/{integration_id}/edit", response_class=HTMLResponse)
@@ -347,6 +361,10 @@ async def integration_edit_form(
                 "detail": request.query_params.get("detail") or "",
             },
         )
+    if integration.type == reg.TYPE_SITEWATCHER:
+        from .integrations_sitewatcher import render_sitewatcher_form
+
+        return render_sitewatcher_form(request, user, integration)
     if integration.type != reg.TYPE_UPTIME_KUMA:
         raise HTTPException(404)
     return templates_mod.templates.TemplateResponse(
@@ -408,6 +426,29 @@ async def integration_edit(
     integration = reg.get_integration(session, integration_id)
     if not integration:
         raise HTTPException(404)
+    if integration.type == reg.TYPE_SITEWATCHER:
+        from ..services.integrations import sitewatcher as sw
+
+        try:
+            sw.update_sitewatcher(
+                session,
+                integration,
+                name=name,
+                page_url=base_url,
+                poll_interval_sec=poll_interval_sec,
+                tls_verify_flag=tls_verify in ("1", "on", "true"),
+                enabled=enabled in ("1", "on", "true"),
+            )
+            _audit(
+                session, user, "integration_updated", details=f"sitewatcher id={integration_id}"
+            )
+            return _redirect(f"/integrations/{integration_id}", msg="saved")
+        except sw.SiteWatcherError as e:
+            return _redirect(
+                f"/integrations/{integration_id}/edit",
+                error="invalid",
+                detail=str(e)[:200],
+            )
     if integration.type == reg.TYPE_GENERIC_URL:
         try:
             reg.update_generic_url(
@@ -627,6 +668,14 @@ async def integration_test(
                 msg="test_ok",
                 detail=detail,
             )
+        if integration.type == reg.TYPE_SITEWATCHER:
+            from ..services.integrations import sitewatcher as sw
+
+            return _redirect(
+                f"/integrations/{integration_id}",
+                msg="test_ok",
+                detail=sw.detail_text(getattr(result, "summary", None)),
+            )
         return _redirect(
             f"/integrations/{integration_id}",
             msg="test_ok",
@@ -684,6 +733,14 @@ async def integration_poll(
                 f"/integrations/{integration_id}",
                 msg="polled",
                 detail=detail,
+            )
+        if integration.type == reg.TYPE_SITEWATCHER:
+            from ..services.integrations import sitewatcher as sw
+
+            return _redirect(
+                f"/integrations/{integration_id}",
+                msg="polled",
+                detail=sw.detail_text(summary),
             )
         return _redirect(
             f"/integrations/{integration_id}",

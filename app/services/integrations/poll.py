@@ -114,6 +114,8 @@ def _poll_unlocked(db: Session, integration_id: int, *, notify: bool) -> dict[st
         return _poll_nmap(db, integration, notify=notify)
     if integration.type == reg.TYPE_GENERIC_URL:
         return _poll_generic_url(db, integration, notify=notify)
+    if integration.type == reg.TYPE_SITEWATCHER:
+        return _poll_sitewatcher(db, integration, notify=notify)
 
     return {"ok": False, "error": f"unsupported type {integration.type}"}
 
@@ -193,6 +195,30 @@ def _poll_generic_url(
         "bindings_updated": updated,
         "integration_id": integration.id,
         "monitor_count": 1 if result.ok else 0,
+    }
+
+
+def _poll_sitewatcher(
+    db: Session, integration: Integration, *, notify: bool
+) -> dict[str, Any]:
+    """GET the public status JSON. No credentials and no write to that service."""
+    from . import sitewatcher as sw
+
+    del notify
+    status = sw.fetch(
+        integration.base_url,
+        tls_verify=reg.tls_verify(integration),
+    )
+    sw.remember(db, integration, status)
+    summary = status.summary or {}
+    return {
+        "ok": status.ok,
+        "error": status.error,
+        "site_count": summary.get("site_count") or 0,
+        "available": summary.get("available") or 0,
+        "availability_percent": summary.get("availability_percent"),
+        "monitor_count": summary.get("site_count") or 0,
+        "integration_id": integration.id,
     }
 
 
@@ -602,6 +628,7 @@ def poll_all_enabled(*, notify: bool = True) -> list[dict[str, Any]]:
                             reg.TYPE_PIHOLE,
                             reg.TYPE_NPM,
                             reg.TYPE_GENERIC_URL,
+                            reg.TYPE_SITEWATCHER,
                         ]
                     ),
                 )
@@ -659,6 +686,13 @@ def test_connection(integration: Integration) -> Any:
             monitors=[],
             worker_online=bool(online.get("online")),
             cidrs=cfg.get("cidrs") or [],
+        )
+    if integration.type == reg.TYPE_SITEWATCHER:
+        from . import sitewatcher as sw
+
+        return sw.fetch(
+            integration.base_url,
+            tls_verify=reg.tls_verify(integration),
         )
     if integration.type == reg.TYPE_GENERIC_URL:
         from . import generic_url as gen
