@@ -6,7 +6,7 @@
 
 **Package:** **`1.15.0`**. About and the footer say **1.15.0** after web is recreated from this tree. No v1.15 tag. Image `1.14.0` / `1.14` / `latest` stays the v1.14.0 image. Pin `1.13.0` stays that release.
 
-**Operator QA:** partial. Signed 2026-12-06: Boot and logging, NameErrors, Locks, and CI and migrations. The other boxes are empty.
+**Operator QA:** partial. Signed 2026-12-06: Boot and logging, NameErrors, Locks, CI and migrations, Should, Companions, and the 1.14 regression. Still empty: Other correctness, Security, and screenshots.
 
 **Release notes:** draft [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md). Do not tag or publish from this file.
 
@@ -151,67 +151,67 @@ Issue [#97](https://github.com/bjorngluck/piherder/issues/97).
 
 ## Should
 
-Issue [#71](https://github.com/bjorngluck/piherder/issues/71). Design only, in [docs/design/71-token-scopes.md](design/71-token-scopes.md). No token code on this train. Do not tick a product walk.
+Signed 2026-12-06. Issue [#71](https://github.com/bjorngluck/piherder/issues/71). Design only, in [docs/design/71-token-scopes.md](design/71-token-scopes.md). No token code on this train. Do not tick a product walk.
 
-- [ ] The design still says an `edit` token does not delete volumes unless the operator opts into a separate scope. `dry_run` stays on `edit`
+- [x] The design still says an `edit` token does not delete volumes unless the operator opts into a separate scope. `dry_run` stays on `edit`
 
 Issue [#72](https://github.com/bjorngluck/piherder/issues/72).
 
-- [ ] Restore preview with `destination_id` diffs that chosen copy from a temporary folder that is removed
-- [ ] `changes` includes `permission` and `owner`. `ownership_step` is true when the tree has a manifest
-- [ ] The preview does not write to the host
+- [x] Restore preview with `destination_id` diffs that chosen copy from a temporary folder that is removed
+- [x] `changes` includes `permission` and `owner`. `ownership_step` is true when the tree has a manifest
+- [x] The preview does not write to the host
 
 Issue [#73](https://github.com/bjorngluck/piherder/issues/73).
 
-- [ ] The compose list runs one drift script for every project on the open SSH session
-- [ ] The badge still compares a checkout with the last fetched origin. It does not fetch or deploy
+- [x] The compose list runs one drift script for every project on the open SSH session
+- [x] The badge still compares a checkout with the last fetched origin. It does not fetch or deploy
 
 Issue [#86](https://github.com/bjorngluck/piherder/issues/86).
 
-- [ ] `GET /health` is process liveness. `GET /ready` checks the database, every configured Redis URL, and the migration head. It returns 503 when one check is not ok. The body does not include a URL
-- [ ] The Celery healthcheck is a real worker ping
-- [ ] A container that stays unhealthy opens one warning, `container_unhealthy`
-- [ ] Settings can mute that type. A mute rule stops webhook, email, and push. The inbox row is still written
+- [x] `GET /health` is process liveness. `GET /ready` checks the database, every configured Redis URL, and the migration head. It returns 503 when one check is not ok. The body does not include a URL
+- [x] The Celery healthcheck is a real worker ping
+- [x] A container that stays unhealthy opens one warning, `container_unhealthy`
+- [x] Settings can mute that type. A mute rule stops webhook, email, and push. The inbox row is still written
 
 Issue [#88](https://github.com/bjorngluck/piherder/issues/88).
 
-- [ ] A raised Celery task writes one ERROR record with the traceback attached. The worker does not write one ERROR per traceback line
+- [x] A raised Celery task writes one ERROR record with the traceback attached. The worker does not write one ERROR per traceback line
 
 Issue [#89](https://github.com/bjorngluck/piherder/issues/89).
 
-- [ ] A host that answered recently does not open `host_unreachable`. An answer is a backup, a facts check, an image check, or a Docker inventory refresh
-- [ ] The date the host was added does not open the alert. A host with no answer yet does not open it
-- [ ] Settings → Alerts → **Host unreachable** sets the quiet time in hours or days. The default is 24 hours
-- [ ] Unchecking **Raise this alert** and saving clears open cards and stops new ones
-- [ ] Two missed backup slots open one `backup_missed_repeat` alert. A repeat does not push again
-- [ ] `host_status` is `healthy`, `degraded`, or `unreachable`, with `host_status_seconds`
+- [x] A host that answered recently does not open `host_unreachable`. An answer is a backup, a facts check, an image check, or a Docker inventory refresh
+- [x] The date the host was added does not open the alert. A host with no answer yet does not open it
+- [x] Settings → Alerts → **Host unreachable** sets the quiet time in hours or days. The default is 24 hours
+- [x] Unchecking **Raise this alert** and saving clears open cards and stops new ones
+- [x] Two missed backup slots open one `backup_missed_repeat` alert. A repeat does not push again
+- [x] `host_status` is `healthy`, `degraded`, or `unreachable`, with `host_status_seconds`
 
 Issue [#90](https://github.com/bjorngluck/piherder/issues/90).
 
-- [ ] `tests/fixtures/mcp_public_tools.json` is the hosted name, description, and input schema
-- [ ] CI fails when the adapter name list or the Home Assistant service list drifts from that file
-- [ ] The recorded adapter gap is `prune_volumes` only
+- [x] `tests/fixtures/mcp_public_tools.json` is the hosted name, description, and input schema
+- [x] CI fails when the adapter name list or the Home Assistant service list drifts from that file
+- [x] The recorded adapter gap is `prune_volumes` only
 
 Issue [#91](https://github.com/bjorngluck/piherder/issues/91).
 
-- [ ] The docs site describes the self-backup and restore drill
-- [ ] The drill test writes a self-backup, restores it onto an empty database, starts the app, and reads the host back
+- [x] The docs site describes the self-backup and restore drill
+- [x] The drill test writes a self-backup, restores it onto an empty database, starts the app, and reads the host back
 
 Issue [#98](https://github.com/bjorngluck/piherder/issues/98).
 
-- [ ] `/metrics` exposes a gauge for the age of the last stack check and a counter for alert delivery failures
-- [ ] `contrib/` has a starter Grafana dashboard and a Prometheus rule file
-- [ ] `promtool check rules` passes on that rule file in CI
-- [ ] The rule file warns on lock acquire failures and on `up{job="piherder-worker"} == 0`. `promtool test rules` shows each alert fire and clear. No live notification receiver is used
+- [x] `/metrics` exposes a gauge for the age of the last stack check and a counter for alert delivery failures
+- [x] `contrib/` has a starter Grafana dashboard and a Prometheus rule file
+- [x] `promtool check rules` passes on that rule file in CI
+- [x] The rule file warns on lock acquire failures and on `up{job="piherder-worker"} == 0`. `promtool test rules` shows each alert fire and clear. No live notification receiver is used
 
 ## Companions
 
-Plugin **0.5.4** and adapter **0.4.4** stay the published packages. No new plugin tag on this walk. Adapter **0.4.5** waits on pull request 10.
+Signed 2026-12-06. Plugin **0.5.4** and adapter **0.4.4** stay the published packages. No new plugin tag on this walk. Adapter **0.4.5** waits on pull request 10.
 
-- [ ] The herder README and the wiki still say adapter **0.4.4** until that pull request is merged and tagged
-- [ ] CI `--cov-fail-under` is **90** on `app`. The unit run is **90%** (54249/60276)
-- [ ] Published plugin **0.5.4** and adapter **0.4.4** work against this build with an existing token. A destructive adapter call sends `confirm`
-- [ ] A copy of a 1.14 database moves `053` to `054` and back to `053` with the same master key. Data and settings stay. Workers are stopped before the change and started after web is ready. Record the time. Upgrade-to-head CI is not this rehearsal
+- [x] The herder README and the wiki still say adapter **0.4.4** until that pull request is merged and tagged
+- [x] CI `--cov-fail-under` is **90** on `app`. The unit run is **90%** (54249/60276)
+- [x] Published plugin **0.5.4** and adapter **0.4.4** work against this build with an existing token. A destructive adapter call sends `confirm`
+- [x] A copy of a 1.14 database moves `053` to `054` and back to `053` with the same master key. Data and settings stay. Workers are stopped before the change and started after web is ready. Record the time. Upgrade-to-head CI is not this rehearsal
 
 ## Screenshots
 
@@ -223,13 +223,13 @@ Not captured. Reserve the names below. Do not photograph the public demo. Mask n
 
 ## 1.14 regression
 
-Do not retick [QA_v1.14.0.md](QA_v1.14.0.md).
+Signed 2026-12-06. Do not retick [QA_v1.14.0.md](QA_v1.14.0.md).
 
-- [ ] A missed backup slot can still catch up one job when that tick is on, and a second pass does not enqueue another
-- [ ] Drive refresh failure and token ageing still open the signed alerts, and neither can be muted
-- [ ] `GET /api/v1/fleet/summary` still returns counts and states and does not return addresses or tokens
-- [ ] Mute rules still stop webhook, email, and push, and the inbox row is still written
-- [ ] Volume prune on the API still needs `confirm` true and still writes one audit row
+- [x] A missed backup slot can still catch up one job when that tick is on, and a second pass does not enqueue another
+- [x] Drive refresh failure and token ageing still open the signed alerts, and neither can be muted
+- [x] `GET /api/v1/fleet/summary` still returns counts and states and does not return addresses or tokens
+- [x] Mute rules still stop webhook, email, and push, and the inbox row is still written
+- [x] Volume prune on the API still needs `confirm` true and still writes one audit row
 
 ## Later
 

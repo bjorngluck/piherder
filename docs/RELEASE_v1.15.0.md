@@ -12,7 +12,7 @@
 
 **Baseline:** `v1.14.0` (2026-11-08)
 
-This is a hardening release. It does not add a feature theme. Maintainer walks in [QA_v1.15.0](QA_v1.15.0.md): Boot and logging, NameErrors, Locks, and CI and migrations are signed 2026-12-06. The other walks are empty. The [v1.15 pack](../wiki/assets/screenshots/README.md#v115--pack-status) is reserved and not captured. Draft pull request [#101](https://github.com/bjorngluck/piherder/pull/101) stays a draft until those boxes are signed. Do not point a fleet at `v1.15.0-dev`. The public demo stays on the published image.
+This is a hardening release. It does not add a feature theme. Maintainer walks in [QA_v1.15.0](QA_v1.15.0.md): Boot and logging, NameErrors, Locks, CI and migrations, Should, Companions, and the 1.14 regression are signed 2026-12-06. Still empty: Other correctness, Security, and screenshots. The [v1.15 pack](../wiki/assets/screenshots/README.md#v115--pack-status) is reserved and not captured. Draft pull request [#101](https://github.com/bjorngluck/piherder/pull/101) stays a draft until those boxes are signed. Do not point a fleet at `v1.15.0-dev`. The public demo stays on the published image.
 
 Home Assistant plugin **[0.5.4](https://github.com/bjorngluck/piherder-ha/releases/tag/v0.5.4)** stays the card. Published adapter **[0.4.4](https://github.com/bjorngluck/piherder-mcp/releases/tag/v0.4.4)** stays the package. Adapter **0.4.5** is [piherder-mcp#10](https://github.com/bjorngluck/piherder-mcp/pull/10) and is not merged, not tagged, and not on PyPI. No new plugin tag and no new adapter tag in this draft.
 
