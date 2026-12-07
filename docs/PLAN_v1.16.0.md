@@ -110,6 +110,7 @@ These stay notes. They are not this train.
 | 2026-12-06 | **SiteWatcher status.** Issue [#102](https://github.com/bjorngluck/piherder/issues/102). Catalog → Integrations saves a public status page URL and GETs `{page}/data?days=1`. The page shows each site's last state and the one-day availability. No credentials and no write to that service. The issue stays open. |
 | 2026-12-06 | **Role ceiling.** `owner` is another name for the admin role. Stored rows stay `admin`. A token cannot be wider than that person: an operator cannot hold `admin` or `approval_skip`, and a viewer stays on `read`. Demotion applies on the next call. Disabling the owner rejects the token. Deleting the owner revokes it. A token with no owner keeps its saved scopes. Not the 2.0 role rename. |
 | 2026-12-07 | **Operator walk and example frames.** [QA_v1.16.0.md](QA_v1.16.0.md) is the walk. Boxes are open. Example frames for the token scopes, a volume-prune approval, and SiteWatcher are wired. Names are examples. Release notes are not written. Draft pull request body is [PR_v1.16.0.md](PR_v1.16.0.md). |
+| 2026-12-07 | **Review on [#105](https://github.com/bjorngluck/piherder/pull/105).** Follow-ups below. Not built. |
 
 ---
 
@@ -122,8 +123,23 @@ These stay notes. They are not this train.
 | 3 | Must, in build order | Destructive scope, the job model, deprecation warnings, and the adapter 0.4.5 line are in the tree. The adapter is not tagged |
 | 4 | Should | Volume-prune approval, command-audit redaction, and the optional scheduler service are in the tree |
 | 5 | Discover, if capacity remains | SiteWatcher status and the role ceiling are in the tree |
-| 6 | Operator QA, release notes, version pull request | QA sheet written 2026-12-07. Walks not signed. Example frames wired. Release notes wait. Draft body is [PR_v1.16.0.md](PR_v1.16.0.md) |
-| 7 | Freeze, tag, Hub publish | Wait until asked. Package stays **1.15.0** |
+| 6 | Operator QA, release notes, version pull request | QA sheet written 2026-12-07. Walks not signed. Example frames wired. Release notes wait. Draft pull request is [#105](https://github.com/bjorngluck/piherder/pull/105). Review follow-ups are planned and not built |
+| 7 | Review follow-ups on [#105](https://github.com/bjorngluck/piherder/pull/105) | Must: scheduler lock uses the v1.15 Redis URL. Should: one approval wins. Nice: proposals expire. See section 4 |
+| 8 | Freeze, tag, Hub publish | Wait until asked. Package stays **1.15.0** |
+
+---
+
+## 4. Review follow-ups
+
+From the review on [#105](https://github.com/bjorngluck/piherder/pull/105) (2026-12-07, head `b776cc1`). Not built.
+
+**Must.** `scheduler_leader.redis_client()` reads `CELERY_BROKER_URL` or `REDIS_URL` on its own. Host locks use `effective_broker_url()` after `prepare_process_urls()` normalizes an empty password (`redis://:@host`) so Redis is not sent an empty AUTH. The scheduler healthcheck imports `scheduler_leader` and does not import `app.config`, so that normalize never runs. A failed claim pauses web when `PIHERDER_SCHEDULER_EXTERNAL` is on, and the schedule stops. Use the shared resolver inside `redis_client()`, including the normalize, so the healthcheck and the lead loop open the same URL. While the flag is on, a claim that stays failed for more than one lock TTL (20 seconds) logs a warning and increments the existing `redis_error` lock counter. The flag-off path still does not touch Redis.
+
+**Should.** `approve()` in `app/services/destructive_jobs.py` checks `pending`, then writes `running`, then prunes inside the web request. Two clicks can both pass the check. One conditional update sets `running` only where `status` is still `pending`, and only a rowcount of 1 continues. The other request gets 409. Hold the v1.15 host lock (`backup` on that server) for the prune, and if the lock is busy set the job back to `pending` and return 409. Do not leave it `running`.
+
+**Nice.** A pending `destructive_proposal` approved days later prunes whatever is unused then, not what the caller saw. The existing stale-data job already runs on a schedule. Extend that pass to set those pending rows to `cancelled` after 24 hours. Do not delete them. They are not terminal, so today's age delete does not touch them.
+
+**Not this train.** Leader claim stays get-then-set. Web can fire for one 5 second tick after the scheduler takes the lock. One scheduler plus the host lock is enough here. The atomic claim is a line on [PLAN_v2.0.0.md](PLAN_v2.0.0.md). SiteWatcher may follow a redirect. That matches an admin-typed URL with no userinfo. No change unless a later security review asks for one.
 
 ---
 
