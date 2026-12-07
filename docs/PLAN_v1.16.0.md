@@ -1,6 +1,6 @@
 # PiHerder v1.16.0: ready for 2.0
 
-**Status:** **Opened** 2026-12-06. Must, Should, and both Discover items are in the tree. The adapter 0.4.5 line lists `prune_volumes` and is not tagged. No tag.
+**Status:** **Opened** 2026-12-06. Must, Should, and both Discover items are in the tree. The adapter 0.4.5 line lists `prune_volumes` and is not tagged. QA sheet is [QA_v1.16.0.md](QA_v1.16.0.md). Walks are not signed. Example frames are wired. No tag.
 
 **Date opened:** 2026-12-06.
 
@@ -79,7 +79,7 @@ These stay notes. They are not this train.
 | v1.15 operator track | Grafana contact point, scraping `/metrics`, node exporters, a tagged Tailscale key, and publishing the Drive OAuth app. Not repo work on this plan |
 | Version bump | Package stays **1.15.0** until freeze |
 | Demo | The public demo is not pointed at this branch |
-| Pull request | Not opened. Release notes, the `v*` tag, and the Hub push wait until asked |
+| Pull request | Draft body is [PR_v1.16.0.md](PR_v1.16.0.md). Walks in [QA_v1.16.0.md](QA_v1.16.0.md) are not signed. Release notes, the `v*` tag, and the Hub push wait until asked |
 
 ### Build order
 
@@ -109,6 +109,7 @@ These stay notes. They are not this train.
 | 2026-12-06 | **Optional scheduler.** Profile `scheduler` runs `python -m app.scheduler_service`. Web keeps the schedule, and hosted `/mcp`, until `PIHERDER_SCHEDULER_EXTERNAL=true`. A Redis lock allows one holder. The scheduler process takes the lock from web. Web takes it back when that process stops. A second web replica is not required. |
 | 2026-12-06 | **SiteWatcher status.** Issue [#102](https://github.com/bjorngluck/piherder/issues/102). Catalog → Integrations saves a public status page URL and GETs `{page}/data?days=1`. The page shows each site's last state and the one-day availability. No credentials and no write to that service. The issue stays open. |
 | 2026-12-06 | **Role ceiling.** `owner` is another name for the admin role. Stored rows stay `admin`. A token cannot be wider than that person: an operator cannot hold `admin` or `approval_skip`, and a viewer stays on `read`. Demotion applies on the next call. Disabling the owner rejects the token. Deleting the owner revokes it. A token with no owner keeps its saved scopes. Not the 2.0 role rename. |
+| 2026-12-07 | **Operator walk and example frames.** [QA_v1.16.0.md](QA_v1.16.0.md) is the walk. Boxes are open. Example frames for the token scopes, a volume-prune approval, and SiteWatcher are wired. Names are examples. Release notes are not written. Draft pull request body is [PR_v1.16.0.md](PR_v1.16.0.md). |
 
 ---
 
@@ -121,7 +122,7 @@ These stay notes. They are not this train.
 | 3 | Must, in build order | Destructive scope, the job model, deprecation warnings, and the adapter 0.4.5 line are in the tree. The adapter is not tagged |
 | 4 | Should | Volume-prune approval, command-audit redaction, and the optional scheduler service are in the tree |
 | 5 | Discover, if capacity remains | SiteWatcher status and the role ceiling are in the tree |
-| 6 | Operator QA, release notes, version pull request | Wait until asked |
+| 6 | Operator QA, release notes, version pull request | QA sheet written 2026-12-07. Walks not signed. Example frames wired. Release notes wait. Draft body is [PR_v1.16.0.md](PR_v1.16.0.md) |
 | 7 | Freeze, tag, Hub publish | Wait until asked. Package stays **1.15.0** |
 
 ---

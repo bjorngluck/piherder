@@ -5,7 +5,7 @@ Markdown sources for the **MkDocs Material** documentation site.
 **Live site:** [https://piherder-docs.hacknow.info/](https://piherder-docs.hacknow.info/)  
 **Release notes:** [docs/RELEASE_v1.15.0.md](../docs/RELEASE_v1.15.0.md). Package **1.15.0**. Plan: [docs/PLAN_v1.15.0.md](../docs/PLAN_v1.15.0.md). Prior notes: [docs/RELEASE_v1.14.0.md](../docs/RELEASE_v1.14.0.md).
 
-**Screenshots:** [assets/screenshots/README.md](assets/screenshots/README.md). The v1.14 pack is wired. The v1.15 pack is wired.
+**Screenshots:** [assets/screenshots/README.md](assets/screenshots/README.md). The v1.14 pack is wired. The v1.15 pack is wired. The v1.16 example frames are wired. Walks for that train are not signed.
 
 Operator pages prefer: **What this is** → **Why** → **End-to-end** → reference detail. See [contributing-docs](developers/contributing-docs.md).
 

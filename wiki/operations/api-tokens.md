@@ -50,8 +50,8 @@ After create or rotate, copy the secret **and** the one-time **hosted MCP** bloc
 A token cannot be wider than the person who owns it. The owner is the admin role. `owner` is another name for that role. An operator can hold `read`, `jobs`, `edit`, `files`, `destructive`, and `feature:*`. A viewer stays on `read`. `admin` and `approval_skip` stay with the owner. Demotion applies on the next call. A disabled owner makes the token fail. Deleting the owner revokes it. A token saved with no owner keeps the scopes that were stored.
 
 <figure class="ph-figure" markdown>
-  ![Create token with admin unticked](../assets/screenshots/settings-api-admin.png)
-  <figcaption>The admin scope is visible and not ticked. The allowlist uses documentation addresses.</figcaption>
+  ![Create token with destructive and approval_skip unticked](../assets/screenshots/settings-api-scopes.png)
+  <figcaption>v1.16. `destructive` and `approval_skip` are visible and not ticked. `admin` is not ticked. The allowlist uses documentation addresses. No secret is on the form.</figcaption>
 </figure>
 
 If **no** `feature:*` scopes are set, any job type allowed by `jobs` may run (still subject to server feature flags). Prefer least privilege: e.g. n8n backups = `read` + `jobs` + `feature:backup`. A token that sets any `feature:*` scope cannot start a LAN Discovery scan. A `jobs` token with no `feature:*` scope can.

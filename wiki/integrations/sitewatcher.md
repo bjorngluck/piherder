@@ -24,3 +24,8 @@ Use the public page. A token URL is a secret. PiHerder stores the page address w
 4. Open the integration to see availability and each site. **Poll** refreshes the summary.
 
 The page must be reachable from the PiHerder web container. A failed read keeps the previous summary and shows the error.
+
+<figure class="ph-figure" markdown>
+  ![SiteWatcher status summary](../assets/screenshots/integrations-sitewatcher.png)
+  <figcaption>A public page at status.example.com. Availability is the one-day window. Site names are examples. PiHerder does not change that service.</figcaption>
+</figure>

@@ -60,7 +60,12 @@ Long SSH work must not block the browser (jobs). Homelab and multi-operator setu
 | `nmap_vuln_db_update` | Download / refresh vuln pack | nmap worker |
 | `herder_backup` | PiHerder self-backup | **Celery** (default queue). No host. One at a time. Settings → Run opens the job. Recycle **web** is safe. Recycle **worker** while it is running **fails** the job. A row still **pending** after **30 minutes** is failed and raises a **critical** alert |
 
-Statuses: `pending` → `running` → `success` / `failed`.
+Statuses: `pending` → `running` → `success` / `failed`. A volume-prune proposal uses `pending` until a person approves it. That row is **Volume prune approval**, not the saved `docker_prune` cron.
+
+<figure class="ph-figure" markdown>
+  ![Volume prune waiting for approval](../assets/screenshots/jobs-volume-approval.png)
+  <figcaption>v1.16. One pending approval for host-a. Approve runs the delete. Cancel does not. The frame is an example. Nothing in it has been deleted.</figcaption>
+</figure>
 
 <figure class="ph-figure" markdown>
   ![Finished host backup](../assets/screenshots/jobs-direct-copy.png)

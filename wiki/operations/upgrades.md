@@ -193,7 +193,7 @@ Before you upgrade:
 
 ## Open train (v1.16.0-dev)
 
-Not a tag. Package stays **1.15.0**. About stays **1.15.0**. Do not point a fleet or the public demo at this branch. Plan: [PLAN_v1.16.0.md](https://github.com/bjorngluck/piherder/blob/v1.16.0-dev/docs/PLAN_v1.16.0.md).
+Not a tag. Package stays **1.15.0**. About stays **1.15.0**. Do not point a fleet or the public demo at this branch. Plan: [PLAN_v1.16.0.md](https://github.com/bjorngluck/piherder/blob/v1.16.0-dev/docs/PLAN_v1.16.0.md). Example frames are on [API tokens](api-tokens.md), [Jobs](../day-to-day/jobs-audit-notifications.md), and [SiteWatcher](../integrations/sitewatcher.md). The operator walk is not signed.
 
 - Unused-volume delete needs `destructive` and `approval_skip`. Without `approval_skip`, the caller gets a job id and a person approves it on the Jobs page. The old synchronous call still works.
 - Volume prune, build-cache prune, Move, and LAN Discovery `confirm` send a deprecation warning. There is no removal date. `/api/v2` is not built.

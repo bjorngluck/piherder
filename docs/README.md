@@ -7,7 +7,7 @@ Maintainer plans and release notes. Operator wiki is `wiki/` (MkDocs).
 | Kind | Where |
 |------|--------|
 | This release | [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md). Package **1.15.0**. Tag **v1.15.0**. Image tags `1.15.0` / `1.15` / `latest` are `sha256:078ff16f8fae36add935efb67dfa692a4e72d05542e95cd6d62f741d99a52e2a`. Pin `1.14.0` stays that release. Adapter **[0.4.4](https://github.com/bjorngluck/piherder-mcp/releases/tag/v0.4.4)**. Plugin **[0.5.4](https://github.com/bjorngluck/piherder-ha/releases/tag/v0.5.4)**. QA signed 2026-12-06. Pull request [#101](https://github.com/bjorngluck/piherder/pull/101) is merged |
-| Open train | [PLAN_v1.16.0.md](PLAN_v1.16.0.md) on `v1.16.0-dev`. Package stays **1.15.0**. Not tagged. No pull request. The unreleased adapter **0.4.5** line lists `prune_volumes` and is not tagged |
+| Open train | [PLAN_v1.16.0.md](PLAN_v1.16.0.md) on `v1.16.0-dev`. Package stays **1.15.0**. Not tagged. Walks are [QA_v1.16.0.md](QA_v1.16.0.md) and are not signed. Draft body is [PR_v1.16.0.md](PR_v1.16.0.md). The unreleased adapter **0.4.5** line lists `prune_volumes` and is not tagged |
 | Previous release | [RELEASE_v1.14.0.md](RELEASE_v1.14.0.md). Tag **v1.14.0**. Pin `1.14.0` stays that release. Prior image [RELEASE_v1.13.0.md](RELEASE_v1.13.0.md) |
 | Prior release | [RELEASE_v1.12.0.md](RELEASE_v1.12.0.md) · [PLAN_v1.12.0.md](PLAN_v1.12.0.md) · [QA_v1.12.0.md](QA_v1.12.0.md). Tag **v1.12.0**. Pin `1.12.0` |
 | Prior release | [RELEASE_v1.11.0.md](RELEASE_v1.11.0.md) · [PLAN_v1.11.0.md](PLAN_v1.11.0.md) · [QA_v1.11.0.md](QA_v1.11.0.md). Tag **v1.11.0**. Pin `1.11.0` / `1.11` |
