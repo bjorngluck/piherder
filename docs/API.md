@@ -84,6 +84,8 @@ Client IP resolution is enforced in the **backend** on every authenticated API r
 | `files` | Host Files (fleet identity only): list / download / upload / mkdir / rename / delete-empty. Not in default token scopes. Privileged Files, zip, edit, chmod, recursive delete stay **UI + 2FA**. Richer API Files is **under consideration for v1.4+**. |
 | `admin` | GET `/api/v1/admin/users`, `/tokens`, and `/audit`. Off unless ticked. `read` does not include it. MCP sign-in cannot grant it. No write route. |
 
+A token cannot be wider than the person who owns it. The owner is the admin role (`owner` is another name for that role). An operator can hold `read`, `jobs`, `edit`, `files`, and `destructive`. A viewer stays on `read`. `approval_skip` and `admin` stay with the owner. `feature:*` only narrows a token, so every role may set it. Demotion applies on the next call. A disabled owner makes the token fail. Deleting the owner revokes it. A token saved with no owner keeps the scopes that were stored.
+
 ### Feature allowlist scopes (optional)
 
 If **no** `feature:*` scopes are present, the token may act on **all** features (still limited by capability scopes and the server’s feature flags).
@@ -209,6 +211,15 @@ Server-side feature flags still gate jobs: you cannot run a backup job if `featu
 
 `backup_schedule` is the saved cron, or null. `effective_backup_schedule` is the cron that will run. `backup_schedule_source` is `host`, `fleet`, or null when backups are off. `next_backup_run` is the live job's next run. `backup_scheduled` is true when that job is registered, false only when backups are on, the scheduler is running, and no job is registered, and null when this process cannot see the scheduler. A saved schedule wins. Apply does not write `backup_schedule`. Hosted `list_servers` and `get_server` return these keys, and the tool text names `effective_backup_schedule`, `next_backup_run`, and `backup_scheduled`. The adapter returns the same JSON. The package that names those fields in its tool text ships with the herder.
 
+### Deprecation
+
+These v1 calls still work. There is no removal date, and `/api/v2` is not this release. A response on a marked route sends `Deprecation: Sun, 06 Dec 2026 00:00:00 GMT` and `X-PiHerder-Deprecation`. `GET /api/v1` lists the same codes under `deprecations`.
+
+* `sync-job`. `POST /api/v1/servers/{id}/docker/volumes` and `POST /api/v1/servers/{id}/docker/build-cache` stay synchronous. PiHerder 2.0 runs each as a job and returns a job id. Docker prune, updates, and Move already return a job id.
+* `confirm`. The `confirm` field on volume prune, Move, LAN Discovery scans, and device purge stays required. PiHerder 2.0 replaces `confirm` with a proposal a person approves.
+
+Hosted MCP marks those `confirm` fields `deprecated` and says the same on `prune_volumes` and `prune_build_cache`. A `tools/call` for one of those tools sends the same headers. `propose_volume_prune` is the proposal path and is not marked.
+
 ### Jobs
 
 | Method | Path | Scope | Description |
@@ -223,7 +234,8 @@ Server-side feature flags still gate jobs: you cannot run a backup job if `featu
 | `GET` | `/api/v1/servers/{id}/jobs` | `read` | Jobs for one server |
 | `POST` | `/api/v1/servers/{id}/jobs` | `jobs` | Trigger job (HTTP **202**) |
 | `POST` | `/api/v1/servers/{id}/docker/prune` | `edit` | Start a `docker_prune` job (HTTP **202**). `prune_type` is `images`, `containers`, `both`, or `networks`. Unused volumes are not this job. Per-host `docker_prune_schedule` (empty means off, container patch required) starts `both` (dangling images and exited containers). Volumes stay off that schedule. About **View schedule** lists it. A missed slot opens `docker_prune_missed` |
-| `POST` | `/api/v1/servers/{id}/docker/volumes` | `edit` | Prune unused Docker volumes (`docker volume prune -f`). Body `dry_run` true is a best-effort preview. It lists dangling volumes and sizes and deletes nothing. That set can differ slightly from what `docker volume prune -f` removes on newer Docker versions, and there is a small time gap between the dry run and the delete. It is not an exact match. confirm is not required then, and there is no audit row. `confirm` true deletes them. Synchronous. One audit row, `docker_volume_prune`, with `source` (`ui`, `rest`, or `mcp`), deleted names, and `bytes_reclaimed`. Not a `docker_prune` job and not scheduled. Dry-run first and get a human's OK. The host page queues a separate `docker_prune` job. Hosted `prune_volumes` calls this route. Adapter **0.4.4** does not list that tool |
+| `POST` | `/api/v1/servers/{id}/docker/volumes` | `edit` for a dry run. `edit`, `destructive`, and `approval_skip` to delete | Prune unused Docker volumes (`docker volume prune -f`). Body `dry_run` true is a best-effort preview. It lists dangling volumes and sizes and deletes nothing. That set can differ slightly from what `docker volume prune -f` removes on newer Docker versions, and there is a small time gap between the dry run and the delete. It is not an exact match. confirm is not required then, and there is no audit row. `confirm` true deletes them and needs `destructive` and `approval_skip`. Neither scope is implied by `edit`. A confirm without them is HTTP 403 and does not name the volumes. Synchronous. One audit row, `docker_volume_prune`, with `source` (`ui`, `rest`, or `mcp`), deleted names, `bytes_reclaimed`, and `scope`. Not a `docker_prune` job and not scheduled. Dry-run first and get a human's OK. The host page queues a separate `docker_prune` job. Hosted `prune_volumes` calls this route. Adapter **0.4.4** does not list that tool. The unreleased adapter **0.4.5** line does. |
+| `POST` | `/api/v1/servers/{id}/destructive-jobs` | `edit` | Propose an unused-volume prune. Body `action` is `volume_prune`. Optional `idempotency_key` returns the same job. HTTP 202 with `job_id` and `status` `pending`. Does not delete. A person approves it on the Jobs page, which then runs the delete. Hosted `propose_volume_prune` calls this route |
 | `POST` | `/api/v1/servers/{id}/docker/build-cache` | `edit` | Prune the Docker build cache and the buildx cache (`docker builder prune -f`, then `docker buildx prune -f`). Synchronous. One audit row, `docker_build_cache_prune`. Not a `docker_prune` job and not scheduled. Hosted `prune_build_cache` calls this route. Ships in **1.13.0** |
 
 **POST body**

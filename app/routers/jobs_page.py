@@ -12,7 +12,7 @@ from sqlmodel import select
 from .. import templates as templates_mod
 from ..database import get_session
 from ..models import Job, Server, User
-from ..security.auth import get_current_user
+from ..security.auth import get_admin_user, get_current_user
 from ..services import jobs as job_service
 from ..services.app_settings import calendar_today_in_app_tz, format_datetime_in_app_tz
 
@@ -288,6 +288,50 @@ async def cancel_job(
     if _wants_json(request):
         return JSONResponse({"ok": True, "job": d})
     return RedirectResponse(f"/jobs?cancelled={job_id}", status_code=303)
+
+
+@router.post("/jobs/{job_id}/approve")
+async def approve_job(
+    request: Request,
+    job_id: int,
+    session=Depends(get_session),
+    user: User = Depends(get_admin_user),
+):
+    """Approve a pending destructive proposal. Runs the delete."""
+    from ..services import destructive_jobs
+    from ..services.demo import http_403_if_demo
+
+    job = session.get(Job, job_id)
+    wants_json = _wants_json(request) or (request.headers.get("x-piherder-approve") or "") == "1"
+    if not job or job.job_type != destructive_jobs.JOB_TYPE:
+        if wants_json:
+            return JSONResponse({"error": "not found"}, status_code=404)
+        raise HTTPException(status_code=404, detail="Job not found")
+    try:
+        http_403_if_demo("docker_write")
+        job = destructive_jobs.approve(session, job, user_id=user.id)
+    except destructive_jobs.DestructiveJobError as exc:
+        if wants_json:
+            return JSONResponse({"error": exc.detail}, status_code=exc.status_code)
+        return RedirectResponse(
+            f"/jobs?error=approve&msg={quote(exc.detail)}",
+            status_code=303,
+        )
+    except HTTPException as exc:
+        detail = exc.detail if isinstance(exc.detail, str) else "Approval refused"
+        if wants_json:
+            return JSONResponse({"error": detail}, status_code=exc.status_code)
+        return RedirectResponse(
+            f"/jobs?error=approve&msg={quote(detail)}",
+            status_code=303,
+        )
+    payload = destructive_jobs.public_job(job)
+    if wants_json:
+        body = {"ok": job.status == "succeeded", "job": payload}
+        if job.status != "succeeded":
+            body["error"] = "Volume prune failed"
+        return JSONResponse(body)
+    return RedirectResponse(f"/jobs?approved={job_id}", status_code=303)
 
 
 def _wants_json(request: Request) -> bool:

@@ -24,6 +24,7 @@ TYPE_PIHOLE = "pihole"
 TYPE_NPM = "npm"
 TYPE_NMAP = "nmap"  # LAN discovery — see FEATURE_PLAN_LAN_NMAP.md
 TYPE_GENERIC_URL = "generic_url"  # HA / Frigate / n8n / custom bookmarks (Int-gen)
+TYPE_SITEWATCHER = "sitewatcher"  # public status page, read-only (issue 102)
 ROLE_SSH = "ssh_reachability"
 ROLE_SERVICE = "service"  # HTTP(s) / app / cert monitoring (Kuma)
 ROLE_DASHBOARD = "dashboard"  # Grafana dashboard deep link per server

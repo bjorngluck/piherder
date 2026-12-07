@@ -43,6 +43,31 @@ _TOKEN_RES = (
     re.compile(r"sk-[A-Za-z0-9]{32,}"),
     re.compile(r"xox[baprs]-[A-Za-z0-9-]{10,}"),
 )
+_SECRET_WORD = (
+    r"(?:password|passwd|passphrase|secret|token|api[_-]?key|access[_-]?token|auth[_-]?token)"
+)
+_QUOTED_OR_WORD = r"(?:'[^']*'|\"[^\"]*\"|\S+)"
+_ASSIGN = re.compile(
+    rf"(?i)(\b(?:export\s+)?{_SECRET_WORD}\s*=\s*)({_QUOTED_OR_WORD})"
+)
+_LONG_FLAG = re.compile(
+    rf"(?i)(--{_SECRET_WORD}(?:=|\s+))({_QUOTED_OR_WORD})"
+)
+_URL_USERINFO = re.compile(
+    r"(?i)([a-z][a-z0-9+.-]{0,32}://[^/\s:@]{1,256}:)([^@\s/]{1,256})(@)"
+)
+_USER_FLAG = re.compile(
+    rf"(?i)((?:-u|--user)(?:=|\s+))((?:'[^']*'|\"[^\"]*\"|[^:\s]+):)({_QUOTED_OR_WORD})"
+)
+_ECHO_SUDO = re.compile(
+    r"(?i)(\b(?:echo|printf)\b[^|\n]*?\s)(\S+)(\s*\|\s*sudo\b[^|\n]*\s-S\b)"
+)
+_TOOL_PASSWORD = re.compile(
+    r"(?i)\b(?:mysql|mariadb|psql|pg_dump|pg_dumpall|redis-cli|mongosh)\b"
+)
+_GLUED_PASSWORD = re.compile(r"(?<![\w-])(-[pa])(?!-)(\S+)")
+_SUDO_STDIN = re.compile(r"(?i)(?:^|[\s;|&])sudo\b")
+_SUDO_STDIN_FLAG = re.compile(r"(?i)(?:^|\s)(?:-S|--stdin)(?:\s|$)")
 _CSI = re.compile(r"\x1b\[[0-9;:?]*[ -/]*[@-~]")
 _OSC = re.compile(r"\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)")
 _CHARSET = re.compile(r"\x1b[()][0-9A-Za-z]")
@@ -71,13 +96,63 @@ def body_cap_for(mode: str) -> int:
     return BODY_MAX_OUTPUT if mode == MODE_COMMANDS_OUTPUT else BODY_MAX_COMMANDS
 
 
+def _mask_tail(match: re.Match) -> str:
+    return match.group(1) + "[redacted]"
+
+
+def _redact_glued_tool_passwords(text: str) -> str:
+    """mysql -pSECRET and redis-cli -aSECRET. A spaced -p stays a prompt."""
+
+    def one_line(line: str) -> str:
+        if not _TOOL_PASSWORD.search(line):
+            return line
+        return _GLUED_PASSWORD.sub(lambda match: match.group(1) + "[redacted]", line)
+
+    return "".join(one_line(line) for line in re.split(r"(?<=\n)", text))
+
+
 def redact_secrets(text: str) -> str:
+    """Hide pasted secrets. Heuristic. A transcript is not secret-free."""
     if not text:
         return text
     out = _PEM_BLOCK.sub("[redacted-pem]", text)
     for rx in _TOKEN_RES:
         out = rx.sub("[redacted-token]", out)
-    return out
+    out = _ASSIGN.sub(_mask_tail, out)
+    out = _LONG_FLAG.sub(_mask_tail, out)
+    if "://" in out:
+        out = _URL_USERINFO.sub(
+            lambda match: match.group(1) + "[redacted]" + match.group(3),
+            out,
+        )
+    if "-u" in out.lower() or "--user" in out.lower():
+        out = _USER_FLAG.sub(lambda match: match.group(1) + match.group(2) + "[redacted]", out)
+    if "|" in out and "sudo" in out.lower():
+        out = _ECHO_SUDO.sub(
+            lambda match: match.group(1) + "[redacted]" + match.group(3),
+            out,
+        )
+    return _redact_glued_tool_passwords(out)
+
+
+def expects_secret_line(cmd: str) -> bool:
+    """True when the next typed line is a secret: read -s, or sudo -S / --stdin."""
+    text = cmd or ""
+    if _SUDO_STDIN.search(text) and _SUDO_STDIN_FLAG.search(text):
+        return True
+    for part in re.split(r"[;&|]", text):
+        tokens = part.split()
+        index = 0
+        while index < len(tokens) and "=" in tokens[index] and not tokens[index].startswith("-"):
+            index += 1
+        if index >= len(tokens) or tokens[index] != "read":
+            continue
+        for token in tokens[index + 1 :]:
+            if token.startswith("--"):
+                continue
+            if token.startswith("-") and "s" in token[1:].lower():
+                return True
+    return False
 
 
 def strip_ansi(text: str) -> str:
@@ -187,6 +262,7 @@ class SessionRecorder:
         self._out_rest = ""
         self._out_hold = ""
         self._password = False
+        self._secret_reason = "password_prompt"
         self._capturing_out = False
         self._out_buf = ""
         self._out_trunc = False
@@ -267,6 +343,7 @@ class SessionRecorder:
                     self._in_line.clear()
                     self._echo.clear()
                     self._password = False
+                    self._secret_reason = "password_prompt"
                     self._capturing_out = False
                     self._out_buf = ""
                     i += 1
@@ -314,6 +391,7 @@ class SessionRecorder:
             stripped = strip_ansi(ready)
             if looks_like_password_prompt(stripped):
                 self._password = True
+                self._secret_reason = "password_prompt"
                 self._capturing_out = False
             self._apply_echo_locked(stripped)
             if self.mode == MODE_COMMANDS_OUTPUT and self._capturing_out and not self._password:
@@ -353,13 +431,15 @@ class SessionRecorder:
                 "ts": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "kind": "cmd",
                 "text": "[redacted]",
-                "reason": "password_prompt",
+                "reason": self._secret_reason or "password_prompt",
             }
             self._password = False
+            self._secret_reason = "password_prompt"
             self._capturing_out = False
             self._out_buf = ""
             self._append_locked(evt)
             return
+        secret_next = expects_secret_line(cmd)
         cmd = redact_secrets(cmd)[:CMD_LINE_MAX]
         self._flush_out_locked()
         evt = {
@@ -368,6 +448,9 @@ class SessionRecorder:
             "text": cmd,
         }
         self._append_locked(evt)
+        if secret_next:
+            self._password = True
+            self._secret_reason = "secret_input"
         if self.mode == MODE_COMMANDS_OUTPUT:
             self._capturing_out = True
             self._out_buf = ""

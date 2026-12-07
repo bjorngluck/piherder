@@ -201,7 +201,7 @@
     "name": "set_features"
   },
   {
-    "description": "Start a Docker prune job. Needs the edit scope. prune_type is images, containers, both, or networks. both is dangling images and exited containers. Unused volumes are prune_volumes. dry_run is a best-effort preview of dangling volumes, not an exact match. confirm true deletes them. HTTP 202 means accepted. HTTP 409 means a prune is already active: poll get_job and do not start another.",
+    "description": "Start a Docker prune job. Needs the edit scope. prune_type is images, containers, both, or networks. both is dangling images and exited containers. Unused volumes are prune_volumes. dry_run is a best-effort preview of dangling volumes, not an exact match. confirm true deletes them and needs the destructive scope. HTTP 202 means accepted. HTTP 409 means a prune is already active: poll get_job and do not start another.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -228,7 +228,7 @@
     "name": "prune_docker"
   },
   {
-    "description": "Prune the Docker build cache and the buildx cache on one host. Needs the edit scope. One audit row. Not a docker_prune job and not scheduled.",
+    "description": "Prune the Docker build cache and the buildx cache on one host. Needs the edit scope. One audit row. Not a docker_prune job and not scheduled. PiHerder 2.0 runs this as a job and returns a job id. This v1 call stays synchronous.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -245,12 +245,13 @@
     "name": "prune_build_cache"
   },
   {
-    "description": "Prune unused Docker volumes on one host. dry_run true is a best-effort preview of dangling volumes and sizes. It deletes nothing. That set can differ slightly from what docker volume prune -f removes on newer Docker versions, and there is a small time gap between the dry run and the delete. It is not an exact match. confirm is not required for a dry run. confirm true deletes them and writes one audit row. Needs the edit scope. Not a docker_prune job and not scheduled. Dry-run first and get a human's OK.",
+    "description": "Prune unused Docker volumes on one host. dry_run true is a best-effort preview of dangling volumes and sizes. It deletes nothing. That set can differ slightly from what docker volume prune -f removes on newer Docker versions, and there is a small time gap between the dry run and the delete. It is not an exact match. confirm is not required for a dry run. A dry run needs the edit scope. confirm true deletes them only when the token also has destructive and approval_skip, and writes one audit row. edit does not include destructive. destructive does not include approval_skip. Not a docker_prune job and not scheduled. Dry-run first and get a human's OK. PiHerder 2.0 runs this as a job and returns a job id. This v1 call stays synchronous.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
         "confirm": {
-          "description": "Must be true to delete. Not required when dry_run is true.",
+          "deprecated": true,
+          "description": "Must be true to delete. Needs destructive and approval_skip. Not required when dry_run is true. PiHerder 2.0 replaces confirm with a proposal a person approves. This v1 field still works.",
           "type": "boolean"
         },
         "dry_run": {
@@ -268,6 +269,27 @@
       "type": "object"
     },
     "name": "prune_volumes"
+  },
+  {
+    "description": "Propose an unused-volume prune. Creates a pending job and does not delete. A person approves it on the Jobs page. Needs the edit scope. idempotency_key returns the same job instead of starting another. Immediate delete is prune_volumes with confirm true, and that also needs destructive and approval_skip.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "idempotency_key": {
+          "description": "Optional. The same key returns the same job.",
+          "type": "string"
+        },
+        "server_id": {
+          "description": "Server id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "server_id"
+      ],
+      "type": "object"
+    },
+    "name": "propose_volume_prune"
   },
   {
     "description": "Start backup, retention, os_patch, container_patch, os_update_check, container_update_check, container_start, container_stop, container_restart, container_redeploy, host_reboot, docker_stack_check, docker_stack_deploy, docker_stack_stop, docker_stack_start, docker_stack_restart, template_deploy, or template_redeploy. For a docker_stack job, source_filter is the compose project path. container_start, container_stop, container_restart, and container_redeploy require service (one compose service name) and source_filter (the compose project directory). HTTP 202 means accepted. HTTP 409 means that job is already active: poll get_job and do not start another.",
@@ -357,7 +379,8 @@
       "additionalProperties": false,
       "properties": {
         "confirm": {
-          "description": "Must be true. The source stack is left stopped.",
+          "deprecated": true,
+          "description": "Must be true. The source stack is left stopped. PiHerder 2.0 replaces confirm with a proposal a person approves. This v1 field still works.",
           "type": "boolean"
         },
         "dest_server_id": {
@@ -408,7 +431,8 @@
       "additionalProperties": false,
       "properties": {
         "confirm": {
-          "description": "Must be true.",
+          "deprecated": true,
+          "description": "Must be true. PiHerder 2.0 replaces confirm with a proposal a person approves. This v1 field still works.",
           "type": "boolean"
         },
         "integration_id": {
@@ -593,7 +617,8 @@
       "additionalProperties": false,
       "properties": {
         "confirm": {
-          "description": "Must be true. There is no undo.",
+          "deprecated": true,
+          "description": "Must be true. There is no undo. PiHerder 2.0 replaces confirm with a proposal a person approves. This v1 field still works.",
           "type": "boolean"
         },
         "device_id": {
@@ -620,7 +645,8 @@
       "additionalProperties": false,
       "properties": {
         "confirm": {
-          "description": "Must be true. There is no undo.",
+          "deprecated": true,
+          "description": "Must be true. There is no undo. PiHerder 2.0 replaces confirm with a proposal a person approves. This v1 field still works.",
           "type": "boolean"
         },
         "integration_id": {
@@ -642,7 +668,8 @@
       "additionalProperties": false,
       "properties": {
         "confirm": {
-          "description": "Must be true.",
+          "deprecated": true,
+          "description": "Must be true. PiHerder 2.0 replaces confirm with a proposal a person approves. This v1 field still works.",
           "type": "boolean"
         },
         "device_id": {

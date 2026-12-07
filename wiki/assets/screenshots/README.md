@@ -31,15 +31,40 @@ Wireframe SVGs (`*.svg`) are legacy placeholders; wiki pages use real PNGs. You 
 | **v1.13.0** | Pack landed 2026-10-26. About and the footer say **1.13.0**. [§ v1.13](#v113--pack-status). [QA](../../../docs/QA_v1.13.0.md) |
 | **v1.14.0** | **Captured** 2026-11-08 and wired. Names and paths are examples. About on this tree says **1.14.0**. The published image stays **1.13.0**. [§ v1.14](#v114--pack-status). [QA](../../../docs/QA_v1.14.0.md) |
 | **v1.15.0** | **Captured** 2026-12-06 and wired. Names and paths are examples. About on this tree says **1.15.0**. Image tags are `1.15.0`, `1.15`, and `latest`. Pin `1.14.0` stays that release. [§ v1.15](#v115--pack-status). [QA](../../../docs/QA_v1.15.0.md) |
+| **v1.16.0** | **Wired** 2026-12-07. Example frames from the current templates. About on this tree stays **1.15.0**. Walks are not signed. [§ v1.16](#v116--pack-status). [QA](../../../docs/QA_v1.16.0.md) |
 
 **Owner:** operator fleet testing (not CI). Replace PNGs in this directory; captions note when a figure may lag. After dropping files: `mkdocs build --strict`.
 
 !!! tip "Capture from this train"
-    **v1.15** frames are captured and wired. About on this tree says **1.15.0**. The frames do not show the footer. Names are in [§ v1.15](#v115--pack-status).
+    **v1.16** example frames are wired. About on this tree stays **1.15.0**. The frames do not show the footer. Names are in [§ v1.16](#v116--pack-status). Confirm them on a rebuilt web before signing the walk.
 
-    **v1.14** frames stay captured and wired. Do not retake them for this train.
+    **v1.15** frames stay captured and wired. Do not retake them for this train.
 
     Do not photograph the public demo. Mask names, paths, addresses, tokens, the SMB password, the Google client secret, and the Microsoft client secret.
+
+---
+
+## v1.16.0 pack status {#v116--pack-status}
+
+**Wired** 2026-12-07. Example frames rendered from the current templates and the app CSS. About on this tree stays **1.15.0**. The frames do not show the footer. Names and addresses are examples. Do not photograph the public demo. Maintainer walks are [QA_v1.16.0.md](../../../docs/QA_v1.16.0.md). Not signed.
+
+| File | Surface | What the frame shows | Where |
+|------|---------|----------------------|--------|
+| `settings-api-scopes.png` | Settings → API | **Wired.** Create token with `destructive` and `approval_skip` visible and not ticked. `read` and `jobs` are ticked. The allowlist is `192.0.2.0/24` and `192.0.2.10`. No secret | [API tokens](../../operations/api-tokens.md) |
+| `jobs-volume-approval.png` | Jobs | **Wired.** One pending **Volume prune approval** for host-a, with **Approve** and **Cancel**. Nothing has been deleted | [Jobs](../../day-to-day/jobs-audit-notifications.md) |
+| `integrations-sitewatcher.png` | Catalog → Integrations | **Wired.** A public status page at `https://status.example.com/demo`. One-day availability and example site states. No credential | [SiteWatcher](../../integrations/sitewatcher.md) |
+
+### Do not shoot for 1.16
+
+| Slice | Why |
+|-------|-----|
+| v1.15 pack | `login-boot-secrets.png`, `settings-host-unreachable.png`, and `alerts-host-unreachable.png` stay |
+| Deprecation headers | Walk only. No new screen |
+| Command-audit redaction | A transcript can hold a secret. Do not photograph one |
+| Optional scheduler | Walk only. `about-scheduler.png` stays |
+| Role ceiling | Walk only. The token form is `settings-api-scopes.png` |
+| Adapter `prune_volumes` | No screen. Pull request 10 is not tagged |
+| Public demo | Stays the production image |
 
 ---
 

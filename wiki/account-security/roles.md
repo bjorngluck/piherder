@@ -76,6 +76,22 @@ Anonymous visitors hitting `/` are redirected to **login** (no empty public dash
 
 You cannot demote or delete the **last active admin**. Promote another user first.
 
+## Token ceiling
+
+A token belongs to the person in `created_by`. It cannot be wider than that person's role.
+
+| Person | Token may include | Token may not include |
+|--------|-------------------|------------------------|
+| **Owner** (the admin role) | Every scope, including `admin` and `approval_skip` | Nothing further |
+| **Operator** | `read`, `jobs`, `edit`, `files`, `destructive`, and `feature:*` | `admin`, `approval_skip` |
+| **Viewer** | `read` and `feature:*` | Jobs, edits, files, deletes |
+
+`owner` is accepted as another name for **admin**. Stored rows stay `admin` until 2.0. `feature:*` only narrows a token, so every role may set it.
+
+The check runs when the token is saved and again on each API call. Demoting the owner drops the extra scopes on the next call. The saved list is not rewritten. Disabling the owner makes the token fail until that person is active again. Deleting the owner revokes the token.
+
+A token with no owner (created before this ceiling) keeps the scopes that were saved.
+
 ## Future: fine-grained roles (v1.3)
 
 v1.2 keeps **three global roles** only (plus OIDC group → those three roles). A later path (**AC-fg**, planned for **v1.3**) may add:

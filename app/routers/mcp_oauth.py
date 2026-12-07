@@ -17,7 +17,7 @@ from ..security.auth import (
     get_current_user,
 )
 from ..services import mcp_oauth as oauth
-from ..services.api_tokens import SCOPE_HELP
+from ..services.api_tokens import SCOPE_APPROVAL_SKIP, SCOPE_DESTRUCTIVE, SCOPE_HELP
 from .. import templates as templates_mod
 
 router = APIRouter(include_in_schema=False)
@@ -184,7 +184,11 @@ def _consent_page(
 ) -> HTMLResponse:
     host = redirect_uri.split("?", 1)[0]
     optional = [
-        {"name": name, "help": SCOPE_HELP.get(name, name), "checked": True}
+        {
+            "name": name,
+            "help": SCOPE_HELP.get(name, name),
+            "checked": name not in (SCOPE_DESTRUCTIVE, SCOPE_APPROVAL_SKIP),
+        }
         for name in scopes
         if name != "read"
     ]

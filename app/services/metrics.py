@@ -46,7 +46,9 @@ def _job_status_counts(session: Session) -> dict[str, int]:
             select(Job.status, func.count()).group_by(Job.status)
         ).all()
         for status, n in rows:
-            if status in counts:
+            if status == "succeeded":
+                counts["success"] += int(n or 0)
+            elif status in counts:
                 counts[status] = int(n or 0)
     except Exception:
         pass

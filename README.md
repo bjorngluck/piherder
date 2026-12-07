@@ -21,9 +21,9 @@ PiHerder is the web UI that replaced a pile of fleet scripts: backups, patching,
 - Add hosts over SSH. Private keys are encrypted at rest.
 - Schedule backups, apt updates, and container image checks. An HAOS host uses the `ha` CLI.
 - Browse Compose projects, edit a stack, and move a project to another host.
-- Discover addresses on the LAN, map DNS and paths, and watch Pi-hole, Nginx Proxy Manager, Grafana, and Uptime Kuma.
+- Discover addresses on the LAN, map DNS and paths, and watch Pi-hole, Nginx Proxy Manager, Grafana, Uptime Kuma, or a public SiteWatcher status page.
 - Sign in with a password, TOTP, a passkey, or SSO. Web SSH and the jailed file browser stay off until you turn them on.
-- Give Home Assistant or an agent a token. The plugin is a separate HACS install, **[0.5.4](https://github.com/bjorngluck/piherder-ha/releases/tag/v0.5.4)**, and it is not inside this image. The MCP adapter is **[0.4.4](https://github.com/bjorngluck/piherder-mcp/releases/tag/v0.4.4)**. Hosted volume prune is on this herder. Adapter 0.4.4 does not list that tool.
+- Give Home Assistant or an agent a token. The plugin is a separate HACS install, **[0.5.4](https://github.com/bjorngluck/piherder-ha/releases/tag/v0.5.4)**, and it is not inside this image. The published MCP adapter is **[0.4.4](https://github.com/bjorngluck/piherder-mcp/releases/tag/v0.4.4)** and does not list volume prune. The unreleased **0.4.5** line lists `prune_volumes` and is not tagged.
 
 ## Install
 

@@ -131,6 +131,9 @@
       {{ job_count }} scheduled job{% if job_count != 1 %}s{% endif %}
       in {{ type_count }} type{% if type_count != 1 %}s{% endif %}.
     </p>
+    {% if sched.external %}
+    <p class="text-xs text-muted mb-2">The schedule is running in the scheduler service.</p>
+    {% endif %}
     <p class="text-xs text-muted mb-3">
       {% for group in sched.groups or [] %}{{ group.label }} {{ group.count }}{% if not loop.last %} · {% endif %}{% endfor %}
     </p>

@@ -128,7 +128,7 @@ Timezone, security policy, **console limits**, fleet defaults, PiHerder self-bac
 
 **Where:** **Settings** (`/herder-backups?tab=general`) → **Security policy**. **Available from v1.3.**
 
-Hosted MCP `prune_volumes` lets an edit token permanently delete unused Docker volumes. This is accepted for disk housekeeping. Agents should dry_run first and get a human OK. Use a token without edit or without the docker feature if you don't want that.
+Hosted MCP `prune_volumes` dry-run needs `edit`. `confirm` true also needs `destructive`. `edit` does not include that scope. Agents should dry_run first and get a human OK. Use a token without `destructive`, or without the docker feature, if you don't want a delete.
 
 | Setting | Effect |
 |---------|--------|
@@ -609,9 +609,9 @@ Mount path full resolve + `du` run on **container expand** (detail row open):
 | **Auth chrome** | Unauthenticated `/` redirects to login; version string only when signed in |
 | **Roles** | Viewer cannot mutate fleet; Docker **build** stream is operator+ — [wiki roles](../wiki/account-security/roles.md) |
 | **Self-backup** | Schedule + offline copy of archives before upgrades |
-| **Image pin** | Hub **`1.14.0`** / `1.14` / `latest` (Pin `1.13.0` stays that release. Pin `1.12.1` stays that patch. Pin `1.12.0` stays that patch. Pin `1.11.1` / `1.11` is the previous minor image) |
+| **Image pin** | Hub **`1.15.0`** / `1.15` / `latest` (Pin `1.14.0` stays that release. Pin `1.13.0` stays that release. Pin `1.12.1` stays that patch.) |
 
-Published release: [RELEASE_v1.14.0.md](RELEASE_v1.14.0.md). Tag **v1.14.0**. Image `1.14.0` / `1.14` / `latest`. Pin `1.13.0` stays that release. Frozen train: [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md). Package **1.15.0**. Not tagged. Adapter **[0.4.4](https://github.com/bjorngluck/piherder-mcp/releases/tag/v0.4.4)** is the current package. Plugin **[0.5.4](https://github.com/bjorngluck/piherder-ha/releases/tag/v0.5.4)** is the current card. Older notes are listed in [docs/README.md](README.md). Security model: [SECURITY.md](../SECURITY.md).
+Published release: [RELEASE_v1.15.0.md](RELEASE_v1.15.0.md). Tag **v1.15.0**. Image `1.15.0` / `1.15` / `latest`. Pin `1.14.0` stays that release. Open train: [PLAN_v1.16.0.md](PLAN_v1.16.0.md) on `v1.16.0-dev`. Package stays **1.15.0**. Not tagged. Published adapter **[0.4.4](https://github.com/bjorngluck/piherder-mcp/releases/tag/v0.4.4)**. The unreleased **0.4.5** line lists `prune_volumes` and is not tagged. Plugin **[0.5.4](https://github.com/bjorngluck/piherder-ha/releases/tag/v0.5.4)** is the current card. Older notes are listed in [docs/README.md](README.md). Security model: [SECURITY.md](../SECURITY.md).
 
 ### Environment variables
 
@@ -940,6 +940,12 @@ Optional multi-container scale: remove `container_name` from `celery-worker` and
 Redis visibility for an unacked task is **3 hours**, above the 2-hour hard limit, so a still-running host backup is not started twice. **Drive copy** acks when received and may run for **7 days**. **`host_bootstrap`** uses `host_bootstrap_job` on this same queue. That task acks on receipt, so the global late ack and the visibility window do not redeliver it. The message expires after 120 seconds if no worker takes it. It is not retried. The result backend does not store its arguments. Celery then discards the message without running it. The pending job is failed (`expired before a worker picked it up, rerun with a fresh password`), which frees that host for another bootstrap. If another `host_bootstrap` already holds that host, the new row fails at once (`another job holds this host, rerun when it finishes`) and the password is not queued. The same sweep runs if the revoke signal is missed: a pending `host_bootstrap` older than 120 seconds plus a short grace is failed for the same reason.
 
 **Celery default queue:** `backup`, `backup_replicate`, `service_migrate`, `service_migrate_undo`, `service_migrate_dest_recover`, stale cleanup, `housekeeping_job` (`retention`, `herder_backup`), `exclusive_job` (OS/container patch, update checks, stack lifecycle, templates, `host_reboot`, `host_facts`), and `host_bootstrap_job` (`host_bootstrap`, ack on receipt, no retry, expires after 120 seconds). **nmap queue:** LAN scans and the vuln pack, on `celery-worker-nmap` only. Exclusive DB rules still prevent two concurrent jobs of the same type on one host. `retention` and `herder_backup` do not take that host slot. Raising `CELERY_CONCURRENCY` does not double-run a container patch. Recycling **web** does not fail a Celery job. Recycling **celery-worker** fails one that is **running**. Wiki: [Multi-worker](../wiki/operations/multi-worker.md).
+
+### Optional scheduler service
+
+Web runs the schedule in-process unless you move it. Hosted `/mcp` stays in web. A second web replica is not required.
+
+Set `PIHERDER_SCHEDULER_EXTERNAL=true`, recreate **web**, then `docker compose --profile scheduler up -d scheduler`. The scheduler process holds a Redis lock (`piherder:scheduler:leader`) and web pauses its schedule. If that process stops, the lock expires and web takes the schedule again. Leave the flag unset and the profile off to keep the schedule in web. About reads the scheduler process job list while the flag is on.
 
 Full env list: [`.env.example`](../.env.example).
 

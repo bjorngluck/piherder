@@ -28,7 +28,7 @@ Authorization: Bearer ph_<secret>
 
 ### Mint for an MCP agent
 
-In Settings → API management → **Create new token**, tick **MCP agent**. The name fills in as `mcp-…` and only **read** stays checked. Add **jobs**, **edit**, or **files** if this agent should do more than look. Leave the IP allowlist empty for a roaming laptop; use a LAN CIDR for a fixed agent host.
+In Settings → API management → **Create new token**, tick **MCP agent**. The name fills in as `mcp-…` and only **read** stays checked. Add **jobs**, **edit**, or **files** if this agent should do more than look. **destructive** stays off until you tick it. Leave the IP allowlist empty for a roaming laptop; use a LAN CIDR for a fixed agent host.
 
 After create or rotate, copy the secret **and** the one-time **hosted MCP** block (URL ending in `/mcp`, plus `Authorization: Bearer`). The token is not a query parameter. A collapsed **Local / air-gapped** block still shows `uvx piherder-mcp`. The plaintext is never shown again. Details: [Agents (MCP)](mcp.md).
 
@@ -41,13 +41,17 @@ After create or rotate, copy the secret **and** the one-time **hosted MCP** bloc
 | `edit` | `PATCH …/features` (feature flags) |
 | `files` | Host Files fleet list / download / upload / mkdir / rename / empty-delete — not in default scopes. Privileged, zip, edit, chmod, recursive delete stay UI + 2FA. Richer Files token API is still out of 1.4. |
 | `admin` | GET users, API tokens, and the audit log. Off unless you tick it. `read` does not include it. Responses omit the password hash, the TOTP secret, the token secret, the token hash, and the token prefix. No write route. |
+| `destructive` | Allow an unused-volume delete. Off unless you tick it. `edit` does not include it. A dry run stays on `edit`. |
+| `approval_skip` | Delete immediately when `confirm` is true. Off unless you tick it. `destructive` does not include it. Without it, the agent creates a job and a person approves it on the Jobs page. A confirm without this scope is HTTP 403 and does not name the volumes. |
 | `feature:backup` | Restrict `jobs` to backup-related types when any `feature:*` is set |
 | `feature:os` | OS patch / OS update-check jobs (apt **or** HAOS `ha` CLI when `os_type=haos`) |
 | `feature:docker` | Container patch, container update-check, compose stack check/deploy/stop/start/restart, and template deploy/redeploy jobs |
 
+A token cannot be wider than the person who owns it. The owner is the admin role. `owner` is another name for that role. An operator can hold `read`, `jobs`, `edit`, `files`, `destructive`, and `feature:*`. A viewer stays on `read`. `admin` and `approval_skip` stay with the owner. Demotion applies on the next call. A disabled owner makes the token fail. Deleting the owner revokes it. A token saved with no owner keeps the scopes that were stored.
+
 <figure class="ph-figure" markdown>
-  ![Create token with admin unticked](../assets/screenshots/settings-api-admin.png)
-  <figcaption>The admin scope is visible and not ticked. The allowlist uses documentation addresses.</figcaption>
+  ![Create token with destructive and approval_skip unticked](../assets/screenshots/settings-api-scopes.png)
+  <figcaption>v1.16. `destructive` and `approval_skip` are visible and not ticked. `admin` is not ticked. The allowlist uses documentation addresses. No secret is on the form.</figcaption>
 </figure>
 
 If **no** `feature:*` scopes are set, any job type allowed by `jobs` may run (still subject to server feature flags). Prefer least privilege: e.g. n8n backups = `read` + `jobs` + `feature:backup`. A token that sets any `feature:*` scope cannot start a LAN Discovery scan. A `jobs` token with no `feature:*` scope can.

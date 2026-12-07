@@ -1,8 +1,8 @@
 # Token scopes for destructive actions
 
-Design for issue #71. This document does not change the token code.
+Design for issue #71. The herder check is in the tree on `v1.16.0-dev`. The adapter and the plugin are not changed here.
 
-## Current model
+## Model before this change
 
 An API token is one row. The plaintext is shown once. The database stores a hash, a short prefix, and a comma-separated `scopes` string. Empty feature scopes mean every feature. A token can also carry an IP allow list and an expiry.
 
@@ -24,7 +24,7 @@ Unused-volume prune is `POST /api/v1/servers/{id}/docker/volumes`. `dry_run` tru
 
 `files` can already delete a host file. `jobs` can already queue a reboot, an OS patch, or a Docker prune job. Those are destructive, and they are outside this issue's first cut.
 
-## Proposed change
+## Change
 
 Add one capability scope, `destructive`.
 
@@ -49,10 +49,10 @@ OAuth access tokens that were minted as API tokens follow the same rule. A refre
 
 Docs, the scope help text, and the hosted tool description name the extra scope on the confirm path. The stdio adapter and the Home Assistant plugin do not list `prune_volumes` today. When they do, they must send the scope through and must not hide confirm behind `edit`.
 
-## Open questions
+## Locked with the v1.16.0 vote
 
-1. Is the scope name `destructive`, or a narrower name such as `volumes:prune`? A narrow name matches this issue. A wide name can cover later deletes without another scope.
-2. Should `files` delete, the Docker prune job, stack removal, and host reboot move under the same scope later, or stay on `files` and `jobs`?
-3. Should a feature-restricted token need both `destructive` and `feature:docker`, which this design says yes to?
-4. Should the confirm path record the scope name on the audit row, so a later review can see that the token had opted in?
-5. The adapter and the plugin are other repositories. This design does not change them. Who updates those clients in the same release as the herder check?
+1. The scope name is `destructive`.
+2. `files` delete, the Docker prune job, stack removal, and host reboot stay on `files` and `jobs` for this cut.
+3. A feature-restricted token needs both `destructive` and `feature:docker` to delete.
+4. The confirm path records `scope` `destructive` on the audit row. The UI job path does not. That path is not a token.
+5. The adapter cut is a later step on this train. It is not part of the herder check.

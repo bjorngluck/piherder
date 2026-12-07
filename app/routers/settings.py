@@ -173,6 +173,8 @@ def _scopes_from_form(
     scope_feature_backup: Optional[str],
     scope_feature_os: Optional[str],
     scope_feature_docker: Optional[str],
+    scope_destructive: Optional[str] = None,
+    scope_approval_skip: Optional[str] = None,
 ) -> list[str]:
     scopes: list[str] = []
     for flag, scope in (
@@ -181,6 +183,8 @@ def _scopes_from_form(
         (scope_edit, "edit"),
         (scope_files, "files"),
         (scope_admin, "admin"),
+        (scope_destructive, "destructive"),
+        (scope_approval_skip, "approval_skip"),
         (scope_feature_backup, "feature:backup"),
         (scope_feature_os, "feature:os"),
         (scope_feature_docker, "feature:docker"),
@@ -1186,6 +1190,8 @@ async def create_api_token_form(
     scope_edit: Optional[str] = Form(None),
     scope_files: Optional[str] = Form(None),
     scope_admin: Optional[str] = Form(None),
+    scope_destructive: Optional[str] = Form(None),
+    scope_approval_skip: Optional[str] = Form(None),
     scope_feature_backup: Optional[str] = Form(None),
     scope_feature_os: Optional[str] = Form(None),
     scope_feature_docker: Optional[str] = Form(None),
@@ -1215,6 +1221,8 @@ async def create_api_token_form(
         scope_feature_backup,
         scope_feature_os,
         scope_feature_docker,
+        scope_destructive,
+        scope_approval_skip,
     )
     try:
         expires = tok_svc.resolve_expires_at(
@@ -1238,6 +1246,11 @@ async def create_api_token_form(
     except DemoBlocked as e:
         return RedirectResponse(
             _settings_url("api", error=str(e.message)[:120], api_panel="tokens"),
+            status_code=303,
+        )
+    except tok_svc.ScopeExceedsRole as e:
+        return RedirectResponse(
+            _settings_url("api", error=str(e)[:120], api_panel="tokens"),
             status_code=303,
         )
     try:
@@ -1284,6 +1297,8 @@ async def update_api_token_form(
     scope_edit: Optional[str] = Form(None),
     scope_files: Optional[str] = Form(None),
     scope_admin: Optional[str] = Form(None),
+    scope_destructive: Optional[str] = Form(None),
+    scope_approval_skip: Optional[str] = Form(None),
     scope_feature_backup: Optional[str] = Form(None),
     scope_feature_os: Optional[str] = Form(None),
     scope_feature_docker: Optional[str] = Form(None),
@@ -1307,6 +1322,8 @@ async def update_api_token_form(
         scope_feature_backup,
         scope_feature_os,
         scope_feature_docker,
+        scope_destructive,
+        scope_approval_skip,
     )
     gained = sorted(set(new_scopes) - old_scopes)
     try:

@@ -635,7 +635,7 @@ class Integration(SQLModel, table=True):
     Credentials are Fernet-encrypted JSON. last_status_json is a poll cache.
     """
     id: Optional[int] = Field(default=None, primary_key=True)
-    type: str = Field(index=True)  # uptime_kuma | grafana | pihole | …
+    type: str = Field(index=True)  # uptime_kuma | grafana | pihole | sitewatcher | …
     name: str
     base_url: str
     enabled: bool = True
